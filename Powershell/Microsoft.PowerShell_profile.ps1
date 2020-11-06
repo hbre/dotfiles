@@ -1,0 +1,112 @@
+Write-Host "PSModulePath..." -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    $p = [Environment]::GetEnvironmentVariable("PSModulePath")
+    $p = "D:\github\dotfiles\Powershell\Modules\;$p"
+    [Environment]::SetEnvironmentVariable("PSModulePath", $p)
+}
+Write-Host $time.TotalSeconds
+
+Write-Host "functions: define... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    function Test-Administrator {
+        $user = [Security.Principal.WindowsIdentity]::GetCurrent();
+        (New-Object Security.Principal.WindowsPrincipal $user).IsInRole([Security.Principal.WindowsBuiltinRole]::Administrator)
+    }
+
+    function hbr-GIT_SET_CONFIG {
+        Write-Host "git config: Set configuration..." -foregroundcolor green -NoNewline
+        $time = Measure-Command {
+            git.exe config --global push.default simple
+            git.exe config --global core.ignorecase false
+            git.exe config --global --bool pull.rebase true
+            git.exe config --global core.autocrlf true
+            git.exe config --global diff.colorMoved true
+        }
+        Write-Host $time.TotalSeconds
+    }
+
+
+    function hbr-Proxy-Localhost {
+        [Environment]::SetEnvironmentVariable("http_proxy", "127.0.0.1:8081", "User")
+        [Environment]::SetEnvironmentVariable("https_proxy", "127.0.0.1:8081", "User")
+        [Environment]::SetEnvironmentVariable("no_proxy", "internal.example.com", "User")
+        Proxy-Print
+    }
+
+    function hbr-Proxy-Enable {
+        [Environment]::SetEnvironmentVariable("http_proxy", "proxy.example.com:8080", "User")
+        [Environment]::SetEnvironmentVariable("https_proxy", "proxy.example.com:8080", "User")
+        [Environment]::SetEnvironmentVariable("no_proxy", "internal.example.com", "User")
+        Proxy-Print
+    }
+
+    function hbr-Proxy-Disable {
+        [Environment]::SetEnvironmentVariable("http_proxy", $null, "User")
+        [Environment]::SetEnvironmentVariable("https_proxy", $null, "User")
+        [Environment]::SetEnvironmentVariable("no_proxy", $null, "User")
+        Proxy-Print
+    }
+
+    function hbr-Proxy-Print {
+        [Environment]::GetEnvironmentVariable("http_proxy", "User")
+        [Environment]::GetEnvironmentVariable("https_proxy", "User")
+        [Environment]::GetEnvironmentVariable("no_proxy", "User")
+    } 
+}
+Write-Host $time.TotalSeconds
+
+Write-Host "Environment: TERM, LESSCHARSET..." -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    [Environment]::SetEnvironmentVariable("TERM", "cygwin")
+    [Environment]::SetEnvironmentVariable("LESSCHARSET", "utf-8")
+		
+    [Environment]::SetEnvironmentVariable('GIT_SSH', "C:\Windows\System32\OpenSSH\ssh.exe")
+    
+}
+Write-Host $time.TotalSeconds
+
+
+Write-Host "ChocolateyProfile..." -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    $ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
+    if (Test-Path($ChocolateyProfile)) {
+        Import-Module "$ChocolateyProfile"
+    }
+}
+Write-Host $time.TotalSeconds
+
+write-host "nuke... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Register-ArgumentCompleter -Native -CommandName nuke -ScriptBlock {
+        param($commandName, $wordToComplete, $cursorPosition)
+        nuke :complete "$wordToComplete" | ForEach-Object {
+            [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
+        }
+    }
+}
+Write-Host $time.TotalSeconds
+
+Write-Host "posh-git... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Import-Module posh-git
+        
+    $GitPromptSettings.DefaultPromptPath.ForegroundColor = 0x28B463
+    $GitPromptSettings.DefaultPromptWriteStatusFirst = $true
+	
+    if (Test-Administrator) {
+        Write-Host "(Elevated) " -NoNewline -ForegroundColor 0xFF0000
+    }
+}
+Write-Host $time.TotalSeconds
+
+write-host "Get-ChildItemColor... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Import-Module Get-ChildItemColor
+        
+    Set-Alias l Get-ChildItemColor -option AllScope
+    Set-Alias dir Get-ChildItemColor -option AllScope
+    Set-Alias ls Get-ChildItemColorFormatWide -option AllScope
+    Set-Alias ll Get-ChildItemColor -option AllScope
+}
+
+Write-Host $time.TotalSeconds
