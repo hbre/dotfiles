@@ -1,3 +1,28 @@
+# Install Software...
+
+## INSTALL SCOOP
+
+```powershell
+[net.webrequest]::defaultwebproxy = new-object net.webproxy "http://127.0.0.1:3128"
+iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
+refreshenv
+scoop config proxy http://127.0.0.1:3128
+scoop install concfg
+refreshenv
+concfg import powershell-default
+```
+
+## INSTALL oh-my-push
+```powershell
+iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
+scoop install https://github.com/JanDeDobbeleer/oh-my-posh3/releases/latest/download/oh-my-posh.json
+```
+
+## UPDATE
+```
+scoop update oh-my-posh
+```
+
 ## CLONE ##
 ```bash
 git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 c:\\dev\\.hbre.gist
@@ -47,17 +72,7 @@ dotnet tool install --global git-status-cli
 git config --global http.https://*.github.com.proxy http://127.0.0.1:3128
 ```
 
-## INSTALL SCOOP
 
-```powershell
-[net.webrequest]::defaultwebproxy = new-object net.webproxy "http://127.0.0.1:3128"
-iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
-refreshenv
-scoop config proxy http://127.0.0.1:3128
-scoop install concfg
-refreshenv
-concfg import powershell-default
-```
 
 
 

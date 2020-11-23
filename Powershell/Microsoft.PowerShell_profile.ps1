@@ -75,7 +75,7 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-write-host "nuke... " -foregroundcolor green -NoNewline
+Write-Host "nuke... " -foregroundcolor green -NoNewline
 $time = Measure-Command {
     Register-ArgumentCompleter -Native -CommandName nuke -ScriptBlock {
         param($commandName, $wordToComplete, $cursorPosition)
@@ -83,6 +83,17 @@ $time = Measure-Command {
             [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
         }
     }
+}
+Write-Host $time.TotalSeconds
+
+Write-Host "Get-ChildItemColor... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Import-Module Get-ChildItemColor
+        
+    Set-Alias l Get-ChildItemColor -option AllScope
+    Set-Alias dir Get-ChildItemColor -option AllScope
+    Set-Alias ls Get-ChildItemColorFormatWide -option AllScope
+    Set-Alias ll Get-ChildItemColor -option AllScope
 }
 Write-Host $time.TotalSeconds
 
@@ -99,14 +110,11 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-write-host "Get-ChildItemColor... " -foregroundcolor green -NoNewline
-$time = Measure-Command {
-    Import-Module Get-ChildItemColor
-        
-    Set-Alias l Get-ChildItemColor -option AllScope
-    Set-Alias dir Get-ChildItemColor -option AllScope
-    Set-Alias ls Get-ChildItemColorFormatWide -option AllScope
-    Set-Alias ll Get-ChildItemColor -option AllScope
-}
+# Write-Host "oh-my-posh... " -foregroundcolor green -NoNewline
+# $time = Measure-Command {
+#     Import-Module oh-my-posh
+#     $DefaultUser = 'USERNAME@host-placeholder'    
+#     Set-PoshPrompt Agnoster
+# }
 
-Write-Host $time.TotalSeconds
+# Write-Host $time.TotalSeconds
