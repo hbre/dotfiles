@@ -6,6 +6,11 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
+. "D:\github\dotfiles\Powershell\Scripts\Write-FunctionCallLogMessage.ps1"
+. "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariable.ps1"
+. "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariableNames.ps1"
+. "D:\github\dotfiles\Powershell\Scripts\Update-SessionEnvironment.ps1"
+
 Write-Host "functions: define... " -foregroundcolor green -NoNewline
 $time = Measure-Command {
     function Test-Administrator {
