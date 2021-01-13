@@ -33,11 +33,14 @@ git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 ~/dev/.h
 ## APPEND TO gitconfig
 
 ``` 
+[includeIf "gitdir/i:D:/GitHub/"]
+  path = D:/GitHub/.gitconfig.priv
+
+[includeIf "gitdir/i:D:/dev/"]
+  path = D:/dev/.gitconfig.managed
+
 [include]
-  path = d:/dev/.hbre.gist/.gitconfig
-  
-[alias]
-  update-hbre-gist = "!cd d:/dev/.hbre.gist; git pull; cd -"
+  path = D:/GitHub/dotfiles/.gitconfig
 ```
 
 ## APPEND TO gitconfig (C - DEV)
