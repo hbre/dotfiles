@@ -103,6 +103,13 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
+Write-Host "lab completion... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
+    lab completion powershell | Out-String | Invoke-Expression
+}
+Write-Host $time.TotalSeconds
+
 # Write-Host "oh-my-posh... " -foregroundcolor green -NoNewline
 # $time = Measure-Command {
 #     Import-Module oh-my-posh
