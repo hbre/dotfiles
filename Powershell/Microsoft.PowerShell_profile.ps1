@@ -26,16 +26,9 @@ $time = Measure-Command {
     }
 
 
-    function hbr-Proxy-Localhost {
+    function hbr-Proxy-Enable {
         [Environment]::SetEnvironmentVariable("http_proxy", "127.0.0.1:8081", "User")
         [Environment]::SetEnvironmentVariable("https_proxy", "127.0.0.1:8081", "User")
-        [Environment]::SetEnvironmentVariable("no_proxy", "internal.example.com", "User")
-        Proxy-Print
-    }
-
-    function hbr-Proxy-Enable {
-        [Environment]::SetEnvironmentVariable("http_proxy", "proxy.example.com:8080", "User")
-        [Environment]::SetEnvironmentVariable("https_proxy", "proxy.example.com:8080", "User")
         [Environment]::SetEnvironmentVariable("no_proxy", "internal.example.com", "User")
         Proxy-Print
     }
