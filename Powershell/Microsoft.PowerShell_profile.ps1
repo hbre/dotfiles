@@ -115,6 +115,13 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
+Write-Host "glab completion... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
+    glab completion --shell powershell | Out-String | Invoke-Expression
+}
+Write-Host $time.TotalSeconds
+
 # Write-Host "oh-my-posh... " -foregroundcolor green -NoNewline
 # $time = Measure-Command {
 #     Import-Module oh-my-posh
@@ -123,3 +130,14 @@ Write-Host $time.TotalSeconds
 # }
 
 # Write-Host $time.TotalSeconds
+
+function GitVersion()
+{ 
+    dotnet gitversion
+    Write-Host "Hint: Shortcut klappt nur ohne Parameter, sonst dotnet gitversion... nutzen! " -ForegroundColor Green
+}
+
+function which($name)
+{
+    Get-Command $name | Select-Object -ExpandProperty Definition
+}
