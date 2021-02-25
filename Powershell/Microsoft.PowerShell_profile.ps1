@@ -7,9 +7,7 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
 
-
 $time = Measure-Command {
-    
     $ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
     if (Test-Path($ChocolateyProfile)) {
         Write-Host "ChocolateyProfile...".PadLeft(40) -foregroundcolor green -NoNewline
@@ -109,7 +107,7 @@ Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command { 
     Write-Host "Get-ChildItemColor... ".PadLeft(40) -foregroundcolor green -NoNewline
-    Import-Module Get-ChildItemColor   -Scope Global
+    Import-Module Get-ChildItemColor  
             
     Set-Alias l Get-ChildItemColor -option AllScope
     Set-Alias dir Get-ChildItemColor -option AllScope
@@ -120,28 +118,26 @@ Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
     Write-Host "posh-git... ".PadLeft(40) -foregroundcolor green -NoNewline
-    Import-Module posh-git     -Scope Global
+  
+    Import-Module posh-git
 }
 Write-Host "$($time.Milliseconds)ms"
         
 $time = Measure-Command {
-    Write-Host "lab completion... ".PadLeft(40) -foregroundcolor green -NoNewline        
+    Write-Host "lab completion... ".PadLeft(40) -foregroundcolor green -NoNewline
     lab completion powershell | Out-String | Invoke-Expression
 }
 Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
-    Write-Host "glab completion... ".PadLeft(40) -foregroundcolor green -NoNewline        
+    Write-Host "glab completion... ".PadLeft(40) -foregroundcolor green -NoNewline
     glab completion --shell powershell | Out-String | Invoke-Expression
 }
 Write-Host "$($time.Milliseconds)ms"
 
 Write-Host "oh-my-posh... ".PadLeft(40) -foregroundcolor green -NoNewline
 $time = Measure-Command {
-    Import-Module oh-my-posh         -Scope Global 
+    Import-Module oh-my-posh
     Set-PoshPrompt hbr
 }
 Write-Host "$($time.Milliseconds)ms"
-
-
-
