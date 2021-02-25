@@ -1,22 +1,37 @@
-Write-Host "PSModulePath..." -foregroundcolor green -NoNewline
 $time = Measure-Command {
+    Write-Host "PSModulePath..." -foregroundcolor green -NoNewline
     $p = [Environment]::GetEnvironmentVariable("PSModulePath")
     $p = "D:\github\dotfiles\Powershell\Modules\;$p"
     [Environment]::SetEnvironmentVariable("PSModulePath", $p)
 }
 Write-Host $time.TotalSeconds
 
-. "D:\github\dotfiles\Powershell\Scripts\Write-FunctionCallLogMessage.ps1"
-. "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariable.ps1"
-. "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariableNames.ps1"
-. "D:\github\dotfiles\Powershell\Scripts\Update-SessionEnvironment.ps1"
-
-Write-Host "functions: define... " -foregroundcolor green -NoNewline
 $time = Measure-Command {
+    Write-Host "choco parts... " -foregroundcolor green -NoNewline
+    . "D:\github\dotfiles\Powershell\Scripts\Write-FunctionCallLogMessage.ps1"
+    . "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariable.ps1"
+    . "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariableNames.ps1"
+    . "D:\github\dotfiles\Powershell\Scripts\Update-SessionEnvironment.ps1"
+}
+Write-Host $time.TotalSeconds
+
+$time = Measure-Command {
+    Write-Host "functions: define... " -foregroundcolor green -NoNewline
     function Test-Administrator {
         $user = [Security.Principal.WindowsIdentity]::GetCurrent();
         (New-Object Security.Principal.WindowsPrincipal $user).IsInRole([Security.Principal.WindowsBuiltinRole]::Administrator)
     }
+
+    function GitVersion() { 
+        dotnet gitversion
+        Write-Host "Hint: Shortcut klappt nur ohne Parameter, sonst dotnet gitversion... nutzen! " -ForegroundColor Green
+    }
+
+    function which($name) {
+        Get-Command $name | Select-Object -ExpandProperty Definition
+    }
+
+    Set-Alias ngen "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe"
 
     function hbr-GIT_SET_CONFIG {
         Write-Host "git config: Set configuration..." -foregroundcolor green -NoNewline
@@ -29,7 +44,6 @@ $time = Measure-Command {
         }
         Write-Host $time.TotalSeconds
     }
-
 
     function hbr-Proxy-Enable {
         [Environment]::SetEnvironmentVariable("http_proxy", "127.0.0.1:8081", "User")
@@ -53,8 +67,9 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-Write-Host "Environment: TERM, LESSCHARSET..." -foregroundcolor green -NoNewline
+
 $time = Measure-Command {
+    Write-Host "Environment: TERM, LESSCHARSET..." -foregroundcolor green -NoNewline
     [Environment]::SetEnvironmentVariable("TERM", "cygwin")
     [Environment]::SetEnvironmentVariable("LESSCHARSET", "utf-8")
 		
@@ -64,8 +79,9 @@ $time = Measure-Command {
 Write-Host $time.TotalSeconds
 
 
-Write-Host "ChocolateyProfile..." -foregroundcolor green -NoNewline
+
 $time = Measure-Command {
+    Write-Host "ChocolateyProfile..." -foregroundcolor green -NoNewline
     $ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
     if (Test-Path($ChocolateyProfile)) {
         Import-Module "$ChocolateyProfile"
@@ -73,8 +89,9 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-Write-Host "nuke... " -foregroundcolor green -NoNewline
+
 $time = Measure-Command {
+    Write-Host "nuke... " -foregroundcolor green -NoNewline
     Register-ArgumentCompleter -Native -CommandName nuke -ScriptBlock {
         param($commandName, $wordToComplete, $cursorPosition)
         nuke :complete "$wordToComplete" | ForEach-Object {
@@ -84,8 +101,8 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-Write-Host "Get-ChildItemColor... " -foregroundcolor green -NoNewline
 $time = Measure-Command {
+    Write-Host "Get-ChildItemColor... " -foregroundcolor green -NoNewline
     Import-Module Get-ChildItemColor
         
     Set-Alias l Get-ChildItemColor -option AllScope
@@ -95,8 +112,9 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-Write-Host "posh-git... " -foregroundcolor green -NoNewline
+
 $time = Measure-Command {
+    Write-Host "posh-git... " -foregroundcolor green -NoNewline
     Import-Module posh-git
         
     $GitPromptSettings.DefaultPromptPath.ForegroundColor = 0x28B463
@@ -108,15 +126,17 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-Write-Host "lab completion... " -foregroundcolor green -NoNewline
+
 $time = Measure-Command {
+    Write-Host "lab completion... " -foregroundcolor green -NoNewline
     Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
     lab completion powershell | Out-String | Invoke-Expression
 }
 Write-Host $time.TotalSeconds
 
-Write-Host "glab completion... " -foregroundcolor green -NoNewline
+
 $time = Measure-Command {
+    Write-Host "glab completion... " -foregroundcolor green -NoNewline
     Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
     glab completion --shell powershell | Out-String | Invoke-Expression
 }
@@ -130,14 +150,3 @@ Write-Host $time.TotalSeconds
 # }
 
 # Write-Host $time.TotalSeconds
-
-function GitVersion()
-{ 
-    dotnet gitversion
-    Write-Host "Hint: Shortcut klappt nur ohne Parameter, sonst dotnet gitversion... nutzen! " -ForegroundColor Green
-}
-
-function which($name)
-{
-    Get-Command $name | Select-Object -ExpandProperty Definition
-}
