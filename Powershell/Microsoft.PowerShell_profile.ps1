@@ -113,18 +113,18 @@ $time = Measure-Command {
 Write-Host $time.TotalSeconds
 
 
-$time = Measure-Command {
-    Write-Host "posh-git... " -foregroundcolor green -NoNewline
-    Import-Module posh-git
+# $time = Measure-Command {
+#     Write-Host "posh-git... " -foregroundcolor green -NoNewline
+#     Import-Module posh-git
         
-    $GitPromptSettings.DefaultPromptPath.ForegroundColor = 0x28B463
-    $GitPromptSettings.DefaultPromptWriteStatusFirst = $true
+#     $GitPromptSettings.DefaultPromptPath.ForegroundColor = 0x28B463
+#     $GitPromptSettings.DefaultPromptWriteStatusFirst = $true
 	
-    if (Test-Administrator) {
-        Write-Host "(Elevated) " -NoNewline -ForegroundColor 0xFF0000
-    }
-}
-Write-Host $time.TotalSeconds
+#     if (Test-Administrator) {
+#         Write-Host "(Elevated) " -NoNewline -ForegroundColor 0xFF0000
+#     }
+# }
+# Write-Host $time.TotalSeconds
 
 
 $time = Measure-Command {
@@ -142,11 +142,11 @@ $time = Measure-Command {
 }
 Write-Host $time.TotalSeconds
 
-# Write-Host "oh-my-posh... " -foregroundcolor green -NoNewline
-# $time = Measure-Command {
-#     Import-Module oh-my-posh
-#     $DefaultUser = 'USERNAME@host-placeholder'    
-#     Set-PoshPrompt Agnoster
-# }
+Write-Host "oh-my-posh... " -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Import-Module oh-my-posh
+    $DefaultUser = 'USERNAME'    
+    Set-PoshPrompt hbr
+}
 
-# Write-Host $time.TotalSeconds
+Write-Host $time.TotalSeconds
