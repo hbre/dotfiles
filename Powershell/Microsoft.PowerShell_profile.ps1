@@ -42,6 +42,12 @@ $time = Measure-Command {
 
     Set-Alias ngen "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe"
 
+
+    function change-njunit-logger {
+        dotnet remove package JUnitTestLogger
+        dotnet add package JunitXml.TestLogger
+    }    
+
     function hbr-GIT_SET_CONFIG {
         Write-Host "git config: Set configuration..." -foregroundcolor green -NoNewline
         $time = Measure-Command {
