@@ -16,7 +16,7 @@ ffwd = "!_() { git checkout $1 && git merge --ff-only origin/$1 && git checkout 
 
 default = !git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@'
 
-bclean = "!f() { DEFAULT=$(git default); git branch --merged ${1-$DEFAULT} | grep -v " ${1-$DEFAULT}$" | grep -v " master" | grep -v " main" | grep -v " develop" | xargs git branch -d; }; f"
+bclean = "!f() { DEFAULT=$(git default); git branch --merged ${1-$DEFAULT} | grep -v " ${1-$DEFAULT}$" | grep -v " master" | grep -v " main" | grep -v " develop" | grep -v "abnahme" | xargs git branch -d; }; f"
 bdone = "!f() { DEFAULT=$(git default); git checkout ${1-$DEFAULT} && git up && git bclean ${1-$DEFAULT}; }; f"
 
 ; up = !git pull --rebase --prune $@ && git submodule update --init --recursive
@@ -26,9 +26,10 @@ branches = branch -a
 # SHORTCUTS
 aa = add -A
 c = commit -m     
-ca = commit -a --amend
+ca = commit --amend
 
 cm = !git add -A && git commit -m
+cma = !git add -A && git commit --amend
 
 co = checkout
 cob = checkout -b
