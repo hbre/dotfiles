@@ -1,7 +1,7 @@
 $time = Measure-Command {
     Write-Host "PSModulePath...".PadLeft(40) -foregroundcolor green -NoNewline
     $p = [Environment]::GetEnvironmentVariable("PSModulePath")
-    $p = "D:\github\dotfiles\Powershell\Modules\;$p"
+    $p = "$PSScriptRoot\Modules\;$p"
     [Environment]::SetEnvironmentVariable("PSModulePath", $p)
     Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
 }
@@ -15,10 +15,10 @@ $time = Measure-Command {
     }
     else {
         Write-Host "choco parts... ".PadLeft(40) -foregroundcolor green -NoNewline
-        . "D:\github\dotfiles\Powershell\Scripts\Write-FunctionCallLogMessage.ps1"
-        . "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariable.ps1"
-        . "D:\github\dotfiles\Powershell\Scripts\Get-EnvironmentVariableNames.ps1"
-        . "D:\github\dotfiles\Powershell\Scripts\Update-SessionEnvironment.ps1"
+        . "$PSScriptRoot\Scripts\Write-FunctionCallLogMessage.ps1"
+        . "$PSScriptRoot\Scripts\Get-EnvironmentVariable.ps1"
+        . "$PSScriptRoot\Scripts\Get-EnvironmentVariableNames.ps1"
+        . "$PSScriptRoot\Scripts\Update-SessionEnvironment.ps1"
     }
 }
 Write-Host "$($time.Milliseconds)ms"
@@ -129,14 +129,15 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
         
-$time = Measure-Command {
-    Write-Host "lab completion... ".PadLeft(40) -foregroundcolor green -NoNewline
-    lab completion powershell | Out-String | Invoke-Expression
-}
-Write-Host "$($time.Milliseconds)ms"
+# $time = Measure-Command {
+# 
+#     Write-Host "lab completion (from https://github.com/lighttiger2505/lab)... ".PadLeft(40) -foregroundcolor green -NoNewline
+#     lab completion powershell | Out-String | Invoke-Expression
+# }
+# Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
-    Write-Host "glab completion... ".PadLeft(40) -foregroundcolor green -NoNewline
+    Write-Host "glab completion... (from https://github.com/profclems/glab#scoop) ".PadLeft(40) -foregroundcolor green -NoNewline
     glab completion --shell powershell | Out-String | Invoke-Expression
 }
 Write-Host "$($time.Milliseconds)ms"
