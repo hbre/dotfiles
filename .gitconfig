@@ -34,6 +34,8 @@ cma = !git add -A && git commit --amend
 co = checkout
 cob = checkout -b
 
+cp = cherry-pick
+
 ec = config --global -e
 
 new = "!f() { git log $1@{1}..$1@{0} \"$@\" ;}; f"
@@ -48,7 +50,7 @@ unstage = reset -q HEAD --
 wip = !git add -u && git commit -m "WIP" 
 
 discard = checkout --
-wipe = !git add -A && git commit -qm 'WIPE SAVEPOINT' && git reset HEAD~1 --hard
+wipe = !git add -A && git commit --no-verify -qm 'WIPE SAVEPOINT' && git reset HEAD~1 --hard
 save = !git add -A && git commit -m 'SAVEPOINT'
 
 # LOGGING
