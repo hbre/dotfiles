@@ -10,6 +10,7 @@ mwps-develop =push -o merge_request.create -o merge_request.target=develop -o me
 
 sneak = commit -a --amend --no-edit
 sneakpush = "!git sneak ; git push --force-with-lease"
+fpl = push --force-with-lease
 
 # FUN WITH BRANCHES
 ffwd = "!_() { git checkout $1 && git merge --ff-only origin/$1 && git checkout -; }; _"
