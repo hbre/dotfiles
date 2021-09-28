@@ -12,6 +12,15 @@ refreshenv
 concfg import powershell-default
 ```
 
+```powershell
+iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
+refreshenv
+scoop install concfg
+refreshenv
+concfg import powershell-default
+```
+
+
 ## INSTALL oh-my-push
 ```powershell
 iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
