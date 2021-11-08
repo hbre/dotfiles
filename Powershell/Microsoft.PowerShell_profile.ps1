@@ -153,3 +153,10 @@ $time = Measure-Command {
     Set-PoshPrompt hbr
 }
 Write-Host "$($time.Milliseconds)ms"
+
+
+Write-Host "Set-PSReadLineOption... ".PadLeft(70) -foregroundcolor green -NoNewline
+$time = Measure-Command {
+    Set-PSReadLineOption -PredictionViewStyle ListView -PredictionSource History -HistoryNoDuplicates 
+}
+Write-Host "$($time.Milliseconds)ms"
