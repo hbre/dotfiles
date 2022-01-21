@@ -24,6 +24,9 @@ bdone = "!f() { DEFAULT=$(git default); git checkout ${1-$DEFAULT} && git up && 
 
 branches = branch -a
 
+bump-minor = commit --allow-empty -m 'Bump Minor Version +semver: minor'
+bump-major = commit --allow-empty -m 'Bump Major Version +semver: major'
+
 # SHORTCUTS
 aa = add -A
 c = commit -m     
