@@ -25,8 +25,16 @@ bdone = "!f() { DEFAULT=$(git default); git checkout ${1-$DEFAULT} && git up && 
 
 branches = branch -a
 
+bump-fix = commit --allow-empty -m 'Bump Fix Version +semver: fix'
+bump-patch = commit --allow-empty -m 'Bump Patch Version +semver: patch'
+
 bump-minor = commit --allow-empty -m 'Bump Minor Version +semver: minor'
+bump-feature = commit --allow-empty -m 'Bump Feature Version +semver: feature'
+
 bump-major = commit --allow-empty -m 'Bump Major Version +semver: major'
+bump-breaking = commit --allow-empty -m 'Bump Breaking Version +semver: breaking'
+
+rebase-continue-no-edit = -c core.editor=true rebase --continue
 
 # SHORTCUTS
 aa = add -A
