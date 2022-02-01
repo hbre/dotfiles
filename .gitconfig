@@ -11,6 +11,7 @@ mwps-develop =push -o merge_request.create -o merge_request.target=develop -o me
 sneak = commit -a --amend --no-edit
 sneakpush = "!git sneak ; git push --force-with-lease"
 fpl = push --force-with-lease
+fplnc = push-no-ci --force-with-lease
 
 # FUN WITH BRANCHES
 ffwd = "!_() { git checkout $1 && git merge --ff-only origin/$1 && git checkout -; }; _"
@@ -51,11 +52,11 @@ uncommit = reset --mixed HEAD~
 undo = reset HEAD~1 --mixed
 unstage = reset -q HEAD --
 
-wip = !git add -u && git commit -m "WIP" 
+wip = !git add -u && git commit -m "WIP" --no-verify
 
 discard = checkout --
-wipe = !git add -A && git commit --no-verify -qm 'WIPE SAVEPOINT' && git reset HEAD~1 --hard
-save = !git add -A && git commit -m 'SAVEPOINT'
+wipe = !git add -A && git commit -qm 'WIPE SAVEPOINT' --no-verify && git reset HEAD~1 --hard
+save = !git add -A && git commit -m 'SAVEPOINT' --no-verify
 
 # LOGGING
 b = "!git for-each-ref --sort='-authordate' --format='%(authordate)%09%(objectname:short)%09%(refname)' refs/heads | sed -e 's-refs/heads/--'"
