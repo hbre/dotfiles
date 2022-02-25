@@ -3,14 +3,13 @@
 
 # $script:PSModuleAutoLoadingPreference = "ModuleQualified"
 
-$time = Measure-Command {
-    Write-Host "PSModulePath...".PadLeft(70) -foregroundcolor green -NoNewline
-    $p = [Environment]::GetEnvironmentVariable("PSModulePath")
-    $p = "$PSScriptRoot\Modules\; $p"
-    [Environment]::SetEnvironmentVariable("PSModulePath", $p)
-    Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
-}
-Write-Host "$($time.Milliseconds)ms"
+# $time = Measure-Command {
+    # Write-Host "PSModulePath...".PadLeft(70) -foregroundcolor green -NoNewline
+    # $p = [Environment]::GetEnvironmentVariable("PSModulePath")
+    # $p = "$PSScriptRoot\Modules\; $p"
+    # [Environment]::SetEnvironmentVariable("PSModulePath", $p)	
+# }
+# Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
     $ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
@@ -45,10 +44,10 @@ $time = Measure-Command {
         Get-Command $name | Select-Object -ExpandProperty Definition
     }
 
-    Set-Alias ngen "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe"
+    Set-Alias -Name ngen -Value "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe"
+	Set-Alias -Name bc -Value "C:\Program Files\Beyond Compare 4\BCompare.exe"
 
-
-    function change-njunit-logger {
+    function hbr-change-njunit-logger {
         dotnet remove package JUnitTestLogger
         dotnet add package JunitXml.TestLogger
     }    
@@ -65,25 +64,40 @@ $time = Measure-Command {
         Write-Host "$($time.Milliseconds)ms"
     }
 
-    function Enable-Proxy-localhost {
+    function hbr-Enable-Proxy-localhost {
         [Environment]::SetEnvironmentVariable("http_proxy", "127.0.0.1:8081", "User")
         [Environment]::SetEnvironmentVariable("https_proxy", "127.0.0.1:8081", "User")
         [Environment]::SetEnvironmentVariable("no_proxy", "internal.example.com", "User")
         Show-Proxy
     }
 
-    function Disable-Proxy {
+    function hbr-Disable-Proxy {
         [Environment]::SetEnvironmentVariable("http_proxy", $null, "User")
         [Environment]::SetEnvironmentVariable("https_proxy", $null, "User")
         [Environment]::SetEnvironmentVariable("no_proxy", $null, "User")
         Show-Proxy
     }
 
-    function Show-Proxy {
+    function hbr-Show-Proxy {
         [Environment]::GetEnvironmentVariable("http_proxy", "User")
         [Environment]::GetEnvironmentVariable("https_proxy", "User")
         [Environment]::GetEnvironmentVariable("no_proxy", "User")
     } 
+	
+	function hbr-SyncPsModules {
+		bc /solo "C:\Users\USERNAME\GitHub\dotfiles\Powershell\Modules" "C:\Users\USERNAME\OneDrive - Deutsche Bahn\Dokumente\PowerShell\Modules"
+	}
+	
+	function hbr-getdotfiles {
+		$oldLoc = Get-Location
+		set-location $PSScriptRoot
+		git status
+		set-location $oldLoc		
+	}
+	
+	function hbr-vscodedotfiles {	
+		code (get-item $PSScriptRoot).parent
+	}
 }
 Write-Host "$($time.Milliseconds)ms"
 
@@ -157,6 +171,10 @@ Write-Host "$($time.Milliseconds)ms"
 
 Write-Host "Set-PSReadLineOption... ".PadLeft(70) -foregroundcolor green -NoNewline
 $time = Measure-Command {
+	Import-Module PsReadLine
+	
+	Get-Module PsReadLine
+	Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
     Set-PSReadLineOption -PredictionViewStyle ListView -PredictionSource History -HistoryNoDuplicates 
 }
 Write-Host "$($time.Milliseconds)ms"

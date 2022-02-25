@@ -6,8 +6,3 @@ if (!$CurrentValue.Contains($modulePath)) {
     Write-Host "Set PSModulePath to $newPath"
     [Environment]::SetEnvironmentVariable("PSModulePath", $newPath, "User")
 }
-
-
-# Install-Module -name PowershellGet -force
-# Install-Module -name PackageManagement -force
-# PowerShellGet\Install-Module posh-git -Scope CurrentUser -AllowPrerelease -Force
