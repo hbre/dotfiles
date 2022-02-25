@@ -4,21 +4,21 @@
 # $script:PSModuleAutoLoadingPreference = "ModuleQualified"
 
 # $time = Measure-Command {
-    # Write-Host "PSModulePath...".PadLeft(70) -foregroundcolor green -NoNewline
-    # $p = [Environment]::GetEnvironmentVariable("PSModulePath")
-    # $p = "$PSScriptRoot\Modules\; $p"
-    # [Environment]::SetEnvironmentVariable("PSModulePath", $p)	
+# Write-Host "PSModulePath...".PadLeft(70) -foregroundcolor green -NoNewline
+# $p = [Environment]::GetEnvironmentVariable("PSModulePath")
+# $p = "$PSScriptRoot\Modules\; $p"
+# [Environment]::SetEnvironmentVariable("PSModulePath", $p)	
 # }
 # Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
     $ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
     if (Test-Path($ChocolateyProfile)) {
-        Write-Host "ChocolateyProfile...".PadLeft(70) -foregroundcolor green -NoNewline
+        Write-Host "ChocolateyProfile...".PadLeft(70) -ForegroundColor green -NoNewline
         Import-Module "$ChocolateyProfile"
     }
     else {
-        Write-Host "choco parts... ".PadLeft(70) -foregroundcolor green -NoNewline
+        Write-Host "choco parts... ".PadLeft(70) -ForegroundColor green -NoNewline
         . "$PSScriptRoot\Scripts\Write-FunctionCallLogMessage.ps1"
         . "$PSScriptRoot\Scripts\Get-EnvironmentVariable.ps1"
         . "$PSScriptRoot\Scripts\Get-EnvironmentVariableNames.ps1"
@@ -29,7 +29,7 @@ Write-Host "$($time.Milliseconds)ms"
 
 
 $time = Measure-Command {
-    Write-Host "functions: define... ".PadLeft(70) -foregroundcolor green -NoNewline
+    Write-Host "functions: define... ".PadLeft(70) -ForegroundColor green -NoNewline
     function Test-Administrator {
         $user = [Security.Principal.WindowsIdentity]::GetCurrent();
         (New-Object Security.Principal.WindowsPrincipal $user).IsInRole([Security.Principal.WindowsBuiltinRole]::Administrator)
@@ -45,7 +45,7 @@ $time = Measure-Command {
     }
 
     Set-Alias -Name ngen -Value "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe"
-	Set-Alias -Name bc -Value "C:\Program Files\Beyond Compare 4\BCompare.exe"
+    Set-Alias -Name bc -Value "C:\Program Files\Beyond Compare 4\BCompare.exe"
 
     function hbr-change-njunit-logger {
         dotnet remove package JUnitTestLogger
@@ -53,7 +53,7 @@ $time = Measure-Command {
     }    
 
     function hbr-GIT_SET_CONFIG {
-        Write-Host "git config: Set configuration..." -foregroundcolor green -NoNewline
+        Write-Host "git config: Set configuration..." -ForegroundColor green -NoNewline
         $time = Measure-Command {
             git.exe config --global push.default simple
             git.exe config --global core.ignorecase false
@@ -84,25 +84,29 @@ $time = Measure-Command {
         [Environment]::GetEnvironmentVariable("no_proxy", "User")
     } 
 	
-	function hbr-SyncPsModules {
-		bc /solo "C:\Users\USERNAME\GitHub\dotfiles\Powershell\Modules" "C:\Users\USERNAME\OneDrive - Deutsche Bahn\Dokumente\PowerShell\Modules"
-	}
+
+    function hbr-SyncPsModules {
+        $path = $Env:PSModulePath.Split(';');
+        $modules = "$PSScriptRoot\Modules"
+
+        bc /solo $modules $path[0]
+    }
 	
-	function hbr-getdotfiles {
-		$oldLoc = Get-Location
-		set-location $PSScriptRoot
-		git status
-		set-location $oldLoc		
-	}
+    function hbr-getdotfiles {
+        $oldLoc = Get-Location
+        Set-Location $PSScriptRoot
+        git status
+        Set-Location $oldLoc		
+    }
 	
-	function hbr-vscodedotfiles {	
-		code (get-item $PSScriptRoot).parent
-	}
+    function hbr-vscodedotfiles {	
+        code (Get-Item $PSScriptRoot).parent
+    }
 }
 Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
-    Write-Host "Environment: TERM, LESSCHARSET...".PadLeft(70) -foregroundcolor green -NoNewline
+    Write-Host "Environment: TERM, LESSCHARSET...".PadLeft(70) -ForegroundColor green -NoNewline
     [Environment]::SetEnvironmentVariable("TERM", "cygwin")
     [Environment]::SetEnvironmentVariable("LESSCHARSET", "utf-8")
 		
@@ -112,7 +116,7 @@ $time = Measure-Command {
 Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
-    Write-Host "nuke, dotnet, ... ".PadLeft(70) -foregroundcolor green -NoNewline
+    Write-Host "nuke, dotnet, ... ".PadLeft(70) -ForegroundColor green -NoNewline
     Register-ArgumentCompleter -Native -CommandName nuke -ScriptBlock {
         param($commandName, $wordToComplete, $cursorPosition)
         nuke :complete "$wordToComplete" | ForEach-Object {
@@ -131,18 +135,18 @@ Write-Host "$($time.Milliseconds)ms"
 
 
 $time = Measure-Command { 
-    Write-Host "Get-ChildItemColor... ".PadLeft(70) -foregroundcolor green -NoNewline
+    Write-Host "Get-ChildItemColor... ".PadLeft(70) -ForegroundColor green -NoNewline
     Import-Module Get-ChildItemColor  
             
-    Set-Alias l Get-ChildItemColor -option AllScope
-    Set-Alias dir Get-ChildItemColor -option AllScope
-    Set-Alias ls Get-ChildItemColorFormatWide -option AllScope
-    Set-Alias ll Get-ChildItemColor -option AllScope
+    Set-Alias l Get-ChildItemColor -Option AllScope
+    Set-Alias dir Get-ChildItemColor -Option AllScope
+    Set-Alias ls Get-ChildItemColorFormatWide -Option AllScope
+    Set-Alias ll Get-ChildItemColor -Option AllScope
 }
 Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
-    Write-Host "posh-git... ".PadLeft(70) -foregroundcolor green -NoNewline
+    Write-Host "posh-git... ".PadLeft(70) -ForegroundColor green -NoNewline
   
     Import-Module posh-git
 }
@@ -156,12 +160,12 @@ Write-Host "$($time.Milliseconds)ms"
 # Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
-    Write-Host "glab completion... (from https://github.com/profclems/glab#scoop) ".PadLeft(70) -foregroundcolor green -NoNewline
+    Write-Host "glab completion... (from https://github.com/profclems/glab#scoop) ".PadLeft(70) -ForegroundColor green -NoNewline
     glab completion --shell powershell | Out-String | Invoke-Expression
 }
 Write-Host "$($time.Milliseconds)ms"
 
-Write-Host "oh-my-posh... ".PadLeft(70) -foregroundcolor green -NoNewline
+Write-Host "oh-my-posh... ".PadLeft(70) -ForegroundColor green -NoNewline
 $time = Measure-Command {
     Import-Module oh-my-posh
     Set-PoshPrompt hbr
@@ -169,12 +173,12 @@ $time = Measure-Command {
 Write-Host "$($time.Milliseconds)ms"
 
 
-Write-Host "Set-PSReadLineOption... ".PadLeft(70) -foregroundcolor green -NoNewline
+Write-Host "Set-PSReadLineOption... ".PadLeft(70) -ForegroundColor green -NoNewline
 $time = Measure-Command {
-	Import-Module PsReadLine
+    Import-Module PsReadLine
 	
-	Get-Module PsReadLine
-	Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
+    Get-Module PsReadLine
+    Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
     Set-PSReadLineOption -PredictionViewStyle ListView -PredictionSource History -HistoryNoDuplicates 
 }
 Write-Host "$($time.Milliseconds)ms"
