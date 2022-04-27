@@ -147,7 +147,7 @@ Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
     Write-Host "posh-git... ".PadLeft(70) -ForegroundColor green -NoNewline
-  
+      
     Import-Module posh-git
 }
 Write-Host "$($time.Milliseconds)ms"
@@ -165,12 +165,13 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
 
-Write-Host "oh-my-posh... ".PadLeft(70) -ForegroundColor green -NoNewline
-$time = Measure-Command {
-    Import-Module oh-my-posh
-    Set-PoshPrompt hbr
-}
-Write-Host "$($time.Milliseconds)ms"
+# $time = Measure-Command {
+#     Write-Host "oh-my-posh... ".PadLeft(70) -ForegroundColor green -NoNewline
+    
+    # oh-my-posh init pwsh | Invoke-Expression    
+    # Set-PoshPrompt hbr
+# }
+# Write-Host "$($time.Milliseconds)ms"
 
 
 Write-Host "Set-PSReadLineOption... ".PadLeft(70) -ForegroundColor green -NoNewline
