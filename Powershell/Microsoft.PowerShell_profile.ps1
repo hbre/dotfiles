@@ -154,12 +154,12 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
 
-# $time = Measure-Command {
-#     Write-Host "posh-git... ".PadLeft(70) -ForegroundColor green -NoNewline
+$time = Measure-Command {
+    Write-Host "posh-git... ".PadLeft(70) -ForegroundColor green -NoNewline
       
-#     Import-Module posh-git
-# }
-# Write-Host "$($time.Milliseconds)ms"
+    Import-Module posh-git
+}
+Write-Host "$($time.Milliseconds)ms"
         
 # $time = Measure-Command {
 # 
@@ -195,7 +195,20 @@ Write-Host "$($time.Milliseconds)ms"
 
 Write-Host "starship init powershell... ".PadLeft(70) -ForegroundColor green -NoNewline
 $time = Measure-Command {
-    Invoke-Expression (&starship init powershell)
+    function Invoke-Starship-PreCommand {
+        $shortuser = $env:USERNAME
+        if ($shortuser -eq "USERNAME") {
+            $shortuser = "user-placeholder"
+        }
+        $hostName = $env:COMPUTERNAME
+        if ($hostName.StartsWith("LAPTOP")) {
+            $hostName = "host-placeholder"
+        }
+        $host.ui.Write("`e]0; PS> $shortuser@$hostName`: $pwd `a")
+    }
+ 
+    $ENV:STARSHIP_CONFIG = "$($ENV:USERPROFILE)\GitHub\dotfiles\starship.toml"
+    Invoke-Expression (&starship init powershell)    
 }
 Write-Host "$($time.Milliseconds)ms"
 
