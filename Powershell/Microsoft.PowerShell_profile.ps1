@@ -91,6 +91,15 @@ $time = Measure-Command {
 
         bc /solo $modules $path[0]
     }
+
+    function hbr-Install-Modules {
+        Install-Module CredentialManager -Force
+        Install-Module Get-ChildItemColor -Force
+        Install-Module OAuth2PS -Force
+        Install-Module posh-git -Force
+        Install-Module PPS -Force
+        Install-Module PSReadLine -Force
+    }
 	
     function hbr-getdotfiles {
         $oldLoc = Get-Location
@@ -145,12 +154,12 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
 
-$time = Measure-Command {
-    Write-Host "posh-git... ".PadLeft(70) -ForegroundColor green -NoNewline
+# $time = Measure-Command {
+#     Write-Host "posh-git... ".PadLeft(70) -ForegroundColor green -NoNewline
       
-    Import-Module posh-git
-}
-Write-Host "$($time.Milliseconds)ms"
+#     Import-Module posh-git
+# }
+# Write-Host "$($time.Milliseconds)ms"
         
 # $time = Measure-Command {
 # 
@@ -168,8 +177,8 @@ Write-Host "$($time.Milliseconds)ms"
 # $time = Measure-Command {
 #     Write-Host "oh-my-posh... ".PadLeft(70) -ForegroundColor green -NoNewline
     
-    # oh-my-posh init pwsh | Invoke-Expression    
-    # Set-PoshPrompt hbr
+# oh-my-posh init pwsh | Invoke-Expression    
+# Set-PoshPrompt hbr
 # }
 # Write-Host "$($time.Milliseconds)ms"
 
@@ -183,3 +192,10 @@ $time = Measure-Command {
     Set-PSReadLineOption -PredictionViewStyle ListView -PredictionSource History -HistoryNoDuplicates 
 }
 Write-Host "$($time.Milliseconds)ms"
+
+Write-Host "starship init powershell... ".PadLeft(70) -ForegroundColor green -NoNewline
+$time = Measure-Command {
+    Invoke-Expression (&starship init powershell)
+}
+Write-Host "$($time.Milliseconds)ms"
+
