@@ -1,41 +1,7 @@
 # Get editor completions based on the config schema
 "$schema" = 'https://starship.rs/config-schema.json'
 
-format = """
-[](#008000)\
-$username\
-[](bg:#33658A fg:#008000)\
-$directory\
-[](fg:#33658A bg:#228B22)\
-$git_branch\
-$git_status\
-[](fg:#228B22 bg:#86BBD8)\
-$c\
-$elixir\
-$elm\
-$golang\
-$haskell\
-$java\
-$julia\
-$nodejs\
-$nim\
-$rust\
-[](fg:#86BBD8 bg:#06969A)\
-$docker_context\
-[](fg:#06969A bg:#33658A)\
-$time\
-[ ](fg:#33658A)\
-"""
-
-[username]
-show_always = false
-style_user = "bg:#008000"
-style_root = "bg:#008000"
-format = '[$user ]($style)'
-
 [directory]
-style = "bg:#33658A"
-format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 
@@ -48,34 +14,8 @@ truncation_symbol = "…/"
 [dotnet]
 disabled = true
 
-[docker_context]
-symbol = " "
-style = "bg:#06969A"
-format = '[[ $symbol $context ](bg:#06969A)]($style) $path'
-
-[git_branch]
-symbol = ""
-style = "bg:#228B22"
-format = '[[ $symbol $branch ](bg:#228B22)]($style)'
-
-[time]
-disabled = true
-time_format = "%R" # Hour:Minute Format
-style = "bg:#33658A"
-format = '[[ ♥ $time ](bg:#33658A)]($style)'
-
 [git_metrics]
 disabled = false
 
 [git_status]
 windows_starship = '/mnt/c/Users/USERNAME/scoop/apps/starship/current/starship.exe'
-style = "bg:#228B22"
-format = '[[($all_status$ahead_behind )](bg:#228B22)]($style)'
-
-
-[status]
-disabled = false
-
-
-
-
