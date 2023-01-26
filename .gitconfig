@@ -13,6 +13,10 @@ sneakpush = "!git sneak ; git push --force-with-lease"
 fpl = push --force-with-lease
 fplnc = push-no-ci --force-with-lease
 
+edit-branch-messages = rebase -i develop --committer-date-is-author-date
+
+rebase-other-on-develop = "!_() { git checkout $1 && git rebase develop }; _"
+
 # FUN WITH BRANCHES
 ffwd = "!_() { git checkout $1 && git merge --ff-only origin/$1 && git checkout -; }; _"
 

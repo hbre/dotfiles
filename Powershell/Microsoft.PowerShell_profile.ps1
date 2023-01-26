@@ -65,23 +65,33 @@ $time = Measure-Command {
     }
 
     function hbr-Enable-Proxy-localhost {
-        [Environment]::SetEnvironmentVariable("http_proxy", "127.0.0.1:8081", "User")
-        [Environment]::SetEnvironmentVariable("https_proxy", "127.0.0.1:8081", "User")
-        [Environment]::SetEnvironmentVariable("no_proxy", "internal.example.com", "User")
-        Show-Proxy
+		$proxy = "http://127.0.0.1:3128"
+		$no_proxy = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1"
+        [Environment]::SetEnvironmentVariable("http_proxy", $proxy)
+        [Environment]::SetEnvironmentVariable("https_proxy", $proxy)
+		        [Environment]::SetEnvironmentVariable("HTTP_PROXY", $proxy)
+        [Environment]::SetEnvironmentVariable("HTTPS_PROXY", $proxy)
+        [Environment]::SetEnvironmentVariable("no_proxy", $no_proxy)
+		[Environment]::SetEnvironmentVariable("NO_PROXY", $no_proxy)
+        hbr-Show-Proxy
     }
 
     function hbr-Disable-Proxy {
-        [Environment]::SetEnvironmentVariable("http_proxy", $null, "User")
-        [Environment]::SetEnvironmentVariable("https_proxy", $null, "User")
-        [Environment]::SetEnvironmentVariable("no_proxy", $null, "User")
+        [Environment]::SetEnvironmentVariable("http_proxy", $null)
+        [Environment]::SetEnvironmentVariable("https_proxy", $null)
+		        [Environment]::SetEnvironmentVariable("HTTP_PROXY", $null)
+        [Environment]::SetEnvironmentVariable("HTTPS_PROXY", $null)
+        [Environment]::SetEnvironmentVariable("no_proxy", $null)
+		[Environment]::SetEnvironmentVariable("NO_PROXY", $null)
         Show-Proxy
     }
 
     function hbr-Show-Proxy {
-        [Environment]::GetEnvironmentVariable("http_proxy", "User")
-        [Environment]::GetEnvironmentVariable("https_proxy", "User")
-        [Environment]::GetEnvironmentVariable("no_proxy", "User")
+       Write-Host " http_proxy $env:http_proxy"
+	   Write-Host "https_proxy $env:https_proxy"
+	   Write-Host " HTTP_PROXY $env:HTTP_PROXY"
+	   Write-Host "HTTPS_PROXY $env:HTTPS_PROXY"
+	   Write-Host "   NO_PROXY $env:NO_PROXY"
     } 
 	
 
