@@ -40,6 +40,8 @@ bump-breaking = commit --allow-empty -m 'Bump Breaking Version +semver: breaking
 
 rebase-continue-no-edit = -c core.editor=true rebase --continue
 
+staubsauger = clean -dXi
+
 # SHORTCUTS
 aa = add -A
 c = commit -m     

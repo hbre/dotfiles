@@ -69,7 +69,7 @@ $time = Measure-Command {
 		$no_proxy = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1"
         [Environment]::SetEnvironmentVariable("http_proxy", $proxy)
         [Environment]::SetEnvironmentVariable("https_proxy", $proxy)
-		        [Environment]::SetEnvironmentVariable("HTTP_PROXY", $proxy)
+		[Environment]::SetEnvironmentVariable("HTTP_PROXY", $proxy)
         [Environment]::SetEnvironmentVariable("HTTPS_PROXY", $proxy)
         [Environment]::SetEnvironmentVariable("no_proxy", $no_proxy)
 		[Environment]::SetEnvironmentVariable("NO_PROXY", $no_proxy)
@@ -79,11 +79,11 @@ $time = Measure-Command {
     function hbr-Disable-Proxy {
         [Environment]::SetEnvironmentVariable("http_proxy", $null)
         [Environment]::SetEnvironmentVariable("https_proxy", $null)
-		        [Environment]::SetEnvironmentVariable("HTTP_PROXY", $null)
+		[Environment]::SetEnvironmentVariable("HTTP_PROXY", $null)
         [Environment]::SetEnvironmentVariable("HTTPS_PROXY", $null)
         [Environment]::SetEnvironmentVariable("no_proxy", $null)
 		[Environment]::SetEnvironmentVariable("NO_PROXY", $null)
-        Show-Proxy
+        hbr-Show-Proxy
     }
 
     function hbr-Show-Proxy {
@@ -111,6 +111,14 @@ $time = Measure-Command {
         Install-Module PSReadLine -Force
     }
 	
+    function hbr-setup-pre-commit {
+        $env:http_proxy="http://:3128"
+        $env:https_proxy="http://:3128"        
+        pre-commit autoupdate
+        pre-commit install --install-hooks
+        $env:https_proxy=""
+        $env:http_proxy=""
+    }
     function hbr-getdotfiles {
         $oldLoc = Get-Location
         Set-Location $PSScriptRoot
