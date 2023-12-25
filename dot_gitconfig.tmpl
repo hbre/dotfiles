@@ -1,0 +1,34 @@
+[include]
+  path = ~/dev/.hbre.gist/.gitconfig
+  
+[alias]
+  update-hbre-gist = "!cd ~/dev/.hbre.gist; git pull; cd -"
+
+
+[filter "lfs"]
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+[user]
+	name = Henning Bredenkötter
+        email = {{ .email | quote }}
+[color]
+	branch = auto
+	diff = auto
+	status = auto
+[color "branch"]
+	current = yellow reverse
+	local = yellow
+	remote = green
+[color "diff"]
+	meta = yellow bold
+	frag = magenta bold
+	old = red bold
+	new = green bold
+[color "status"]
+	added = yellow
+	changed = green
+	untracked = cyan
+[core]
+	excludesfile = /Users/henning/.gitexcludes
