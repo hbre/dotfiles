@@ -1,4 +1,4 @@
-# Install Software...
+# Install Software
 
 ## INSTALL SCOOP
 
@@ -19,7 +19,17 @@ scoop config proxy 127.0.0.1:3128
 scoop install sudo starship ripgrep lessmsi gow dark chezmoi 7zip oh-my-posh
 ```
 
+## chezmoi
+
+```bash
+chezmoi init https://github.com/hbre/dotfiles.git
+chezmoi cd
+git config user.email "hbre@users.noreply.github.com"
+git config user.name "hbre"
+```
+
 ### concfg
+
 ```powershell
 scoop install concfg
 refreshenv
@@ -27,17 +37,20 @@ concfg import powershell-default
 ```
 
 ## INSTALL oh-my-push
+
 ```powershell
 iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
 scoop install https://github.com/JanDeDobbeleer/oh-my-posh3/releases/latest/download/oh-my-posh.json
 ```
 
 ## UPDATE
-```
+
+```powershell
 scoop update oh-my-posh
 ```
 
-## CLONE ##
+## CLONE
+
 ```bash
 git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 c:\\dev\\.hbre.gist
 git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 d:\\dev\\.hbre.gist
@@ -46,7 +59,7 @@ git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 ~/dev/.h
 
 ## APPEND TO gitconfig
 
-``` 
+```config
 [includeIf "gitdir/i:D:/GitHub/"]
   path = D:/GitHub/.gitconfig.priv
 
@@ -59,7 +72,7 @@ git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 ~/dev/.h
 
 ## APPEND TO gitconfig (C - DEV)
 
-``` 
+```
 [include]
   path = c:/dev/.hbre.gist/.gitconfig
   
@@ -69,7 +82,7 @@ git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 ~/dev/.h
 
 ## ON OS X APPEND TO gitconfig
 
-``` 
+```
 [include]
   path = ~/dev/.hbre.gist/.gitconfig
   
@@ -78,19 +91,14 @@ git clone https://gist.github.com/hbre/78d425a92cfc338a84e55183fc863cc3 ~/dev/.h
 ```
 
 ## INSTALL STUFF
+
 ```
 dotnet tool install --global git-istage
 dotnet tool install --global git-status-cli
 ```
 
-
 ## SET PROXY
+
 ```
 git config --global http.https://*.github.com.proxy http://127.0.0.1:3128
 ```
-
-
-
-
-
-
