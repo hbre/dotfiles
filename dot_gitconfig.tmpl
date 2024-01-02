@@ -29,6 +29,10 @@
 	excludesfile = /Users/henning/.gitexcludes
 {{- end }}
 
+{{- if eq .chezmoi.hostname "host-placeholder" "host-placeholder" }}
+[http "https://github.com"]
+    proxy = http://127.0.0.1:3128
+{{- end }}
 
 [core]
 	autocrlf = true
