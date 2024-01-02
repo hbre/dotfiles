@@ -3,23 +3,28 @@
 ## INSTALL SCOOP
 
 ```powershell
+$env:HTTPS_PROXY="http://127.0.0.1:3128"
+$env:HTTP_PROXY="http://127.0.0.1:3128"
+
 [net.webrequest]::defaultwebproxy = new-object net.webproxy "http://127.0.0.1:3128"
+
 iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
 refreshenv
-scoop config proxy http://127.0.0.1:3128
-scoop install concfg
-refreshenv
-concfg import powershell-default
+scoop config proxy 127.0.0.1:3128
 ```
+
+### install basics
 
 ```powershell
-iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
-refreshenv
+scoop install sudo starship ripgrep lessmsi gow dark chezmoi 7zip oh-my-posh
+```
+
+### concfg
+```powershell
 scoop install concfg
 refreshenv
 concfg import powershell-default
 ```
-
 
 ## INSTALL oh-my-push
 ```powershell
