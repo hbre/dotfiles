@@ -1,7 +1,15 @@
 {{- $email := promptStringOnce . "email" "Email address" -}}
 
+{{ $mirror := promptBoolOnce . "mirror" "Use mirror?" }}
+{{ $proxy := promptBoolOnce . "proxy" "Use 127.0.0.1:3128 proxy?" }}
+
+{{ $managed := promptBoolOnce . "work" "Work Machine?" }}
+
 [data]
     email = {{ $email | quote }}
+    proxy = {{ $proxy }}
+    mirror = {{ $mirror }}
+    managed = {{ $managed }}
 
 [edit]
     command = "code"

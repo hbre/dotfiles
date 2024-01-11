@@ -31,9 +31,14 @@
 	excludesfile = /Users/henning/.gitexcludes
 {{- end }}
 
-{{- if eq .chezmoi.hostname "host-placeholder" "host-placeholder" }}
+{{- if .proxy }}
 [http "https://github.com"]
     proxy = http://127.0.0.1:3128
+{{- end }}
+
+{{- if .managed }}
+[credential "https://gitlab.example.com"]
+    provider = generic	
 {{- end }}
 
 [core]

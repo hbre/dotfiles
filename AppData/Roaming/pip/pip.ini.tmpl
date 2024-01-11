@@ -1,0 +1,9 @@
+[global]
+{{- if .mirror }}
+index-url = https://mirror.example.com/api/pypi/default-pypi-3rdparty/simple
+{{- end }}
+
+{{- if .proxy }}
+proxy = http://127.0.0.1:3128
+{{- end }}
+
