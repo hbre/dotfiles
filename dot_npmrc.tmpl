@@ -1,9 +1,9 @@
+{{- if .mirror }}
+registry=https://mirror.example.com/api/npm/default-npm-3rdparty
+{{- end }}
+
 {{- if .proxy }}
 proxy=http://127.0.0.1:3128/
 https-proxy=http://127.0.0.1:3128/
-no_proxy=127.0.0.1,localhost.*,*.example.com
-{{- end }}
-
-{{- if .managed }}
-registry=https://mirror.example.com/api/npm/default-npm-3rdparty
+strict-ssl=false
 {{- end }}
