@@ -1,15 +1,19 @@
 {{- $email := promptStringOnce . "email" "Email address" -}}
+{{- $gitlabuser := promptStringOnce . "gitlabuser" "gitlabuser name?" -}}
 
-{{ $mirror := promptBoolOnce . "mirror" "Use mirror?" }}
-{{ $proxy := promptBoolOnce . "proxy" "Use 127.0.0.1:3128 proxy?" }}
+{{- $mirror := promptBoolOnce . "mirror" "Use mirror?" -}}
+{{- $proxy := promptBoolOnce . "proxy" "Use 127.0.0.1:3128 proxy?" -}}
 
-{{ $managed := promptBoolOnce . "work" "Work Machine?" }}
+{{- $managed := promptBoolOnce . "work" "Work Machine?" -}}
+
 
 [data]
     email = {{ $email | quote }}
+    gitlabuser = {{ $gitlabuser | quote }}
     proxy = {{ $proxy }}
     mirror = {{ $mirror }}
     managed = {{ $managed }}
+
 
 [edit]
     command = "code"
