@@ -3,6 +3,8 @@ _SetUp_Powershell.ps1
 Windows Terminal Settings
 Documents/PowerShell/Modules
 .pre-commit-config.yaml
+.vscode/settings.json
+.vscode/extensions.json
 
 {{- if eq .chezmoi.os "windows" }}
 .zshrc
