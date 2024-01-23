@@ -96,3 +96,9 @@ dotnet tool install --global nuke.globaltool
 ```sh
 dotnet tool install --global placeholder-tool
 ```
+
+
+# security
+
+chezmoi secret keyring set --service=mirror --user=USERNAME
+chezmoi secret keyring set --service=gitlab --user=USERNAME
