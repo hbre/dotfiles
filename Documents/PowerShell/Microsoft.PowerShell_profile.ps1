@@ -115,6 +115,15 @@ $time = Measure-Command {
 Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
+    # needs Set-Service ssh-agent -StartupType Automatic
+    Write-Host "Start-Service ssh-agent...".PadLeft(70) -ForegroundColor green -NoNewline
+    Start-Service ssh-agent
+    ssh-add -l
+}
+Write-Host "$($time.Milliseconds)ms"
+
+
+$time = Measure-Command {
     Write-Host "Environment: TERM, LESSCHARSET...".PadLeft(70) -ForegroundColor green -NoNewline
     [Environment]::SetEnvironmentVariable("TERM", "cygwin")
     [Environment]::SetEnvironmentVariable("LESSCHARSET", "utf-8")
