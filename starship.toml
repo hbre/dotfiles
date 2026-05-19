@@ -12,10 +12,15 @@ truncation_symbol = "…/"
 "Pictures" = " "
 
 [dotnet]
-disabled = true
+disabled = false
 
 [git_metrics]
 disabled = false
 
 [git_status]
-windows_starship = '/mnt/c/Users/USERNAME/scoop/apps/starship/current/starship.exe'
+windows_starship = '/mnt/E/bin/scoop/shims/starship.exe'
+
+[battery]
+full_symbol = '🔋 '
+charging_symbol = '⚡️ '
+discharging_symbol = '💀 '
