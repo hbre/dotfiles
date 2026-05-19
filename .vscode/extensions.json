@@ -1,6 +1,6 @@
 {
-    "recommendations": [
-        "johnpapa.vscode-peacock",
-        "ms-vscode.powershell"
-    ]
+  "recommendations": [
+    "johnpapa.vscode-peacock",
+    "ms-vscode.powershell"
+  ]
 }

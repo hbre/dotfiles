@@ -56,9 +56,9 @@
         "name": "Eingabeaufforderung"
       },
       {
+        "colorScheme": "UbuntuLegit",
         "guid": "{07b52e3e-de2c-5db4-bd2d-ba144ed6c273}",
         "hidden": false,
-        "colorScheme": "UbuntuLegit",
         "name": "Ubuntu-20.04",
         "source": "Windows.Terminal.Wsl"
       },

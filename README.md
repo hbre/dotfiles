@@ -97,7 +97,6 @@ dotnet tool install --global nuke.globaltool
 dotnet tool install --global placeholder-tool
 ```
 
-
 # security
 
 chezmoi secret keyring set --service=mirror --user=USERNAME
