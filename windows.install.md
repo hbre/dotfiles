@@ -15,20 +15,20 @@ winget install DEVCOM.JetBrainsMonoNerdFont
 ## scoop
 
 ```powershell
-$env:HTTPS_PROXY="http://127.0.0.1:3128"
-$env:HTTP_PROXY="http://127.0.0.1:3128"
+$env:HTTPS_PROXY="<proxy-url>"
+$env:HTTP_PROXY="<proxy-url>"
 
-[net.webrequest]::defaultwebproxy = new-object net.webproxy "http://127.0.0.1:3128"
+[net.webrequest]::defaultwebproxy = new-object net.webproxy "<proxy-url>"
 
 iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
 refreshenv
-scoop config proxy 127.0.0.1:3128
+scoop config proxy <proxy-host:port>
 
 scoop install sudo ripgrep lessmsi gow dark chezmoi 7zip
 scoop bucket add extras
 ```
 
-Die Proxy-Zeilen brauchst du nur hinter dem Firmen-Proxy. Ohne Proxy einfach weglassen.
+Die Proxy-Zeilen brauchst du nur hinter dem Firmen-Proxy. Ohne Proxy einfach weglassen. `<proxy-url>` ist dieselbe URL, die du bei `chezmoi init` eingetragen hast (z. B. `http://proxy.example.com:3128`).
 
 ## chezmoi auf Windows
 
@@ -47,9 +47,8 @@ Danach reicht `chezmoi update`. Die Fragen aus `chezmoi init` beantwortest du f√
 Das Profil liegt in `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` und l√§dt den gemeinsamen Prompt aus `~/.config/powershell/prompt.ps1`.
 
 ```powershell
-# if mirror
-Register-PSRepository -Name powershellgallery-api-v2-remote -SourceLocation https://<mirror-host>/api/nuget/powershellgallery-api-v2-remote -InstallationPolicy Trusted
-# endif mirror
+# nur mit eigenem PowerShell-Repository (Firmen-Mirror), sonst weglassen
+Register-PSRepository -Name <repo-name> -SourceLocation <psrepository-url> -InstallationPolicy Trusted
 install-module PSReadLine -Force
 install-module PowerShellGet
 install-module Get-ChildItemColor
@@ -64,8 +63,8 @@ winget install Python.Python.3.10
 pip install --upgrade pip
 pip install pre-commit
 
-$env:HTTPS_PROXY="http://127.0.0.1:3128"
-$env:HTTP_PROXY="http://127.0.0.1:3128"
+$env:HTTPS_PROXY="<proxy-url>"
+$env:HTTP_PROXY="<proxy-url>"
 
 pre-commit install
 pre-commit run -a

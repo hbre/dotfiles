@@ -1,10 +1,11 @@
-{{- if .mirror }}
-registry=https://{{ .mirrorhost }}/api/npm/default-npm-3rdparty
+{{- if .npmregistry }}
+registry={{ .npmregistry }}
 {{- end }}
 
 {{- if .proxy }}
-proxy=http://127.0.0.1:3128
-https-proxy=http://127.0.0.1:3128
-no_proxy=127.0.0.1,localhost.*,{{ .noproxy }}
-strict-ssl=false
+proxy={{ .proxy }}
+https-proxy={{ .proxy }}
+{{- if .noproxy }}
+noproxy={{ .noproxy }}
+{{- end }}
 {{- end }}

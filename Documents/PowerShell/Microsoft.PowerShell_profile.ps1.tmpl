@@ -64,24 +64,26 @@ $time = Measure-Command {
         Write-Host "$($time.Milliseconds)ms"
     }
 
-    function hbr-Enable-Proxy-localhost {
-        [Environment]::SetEnvironmentVariable("http_proxy", "http://127.0.0.1:3128", "User")
-        [Environment]::SetEnvironmentVariable("https_proxy", "http://127.0.0.1:3128", "User")
+{{- if .proxy }}
+    function hbr-Enable-Proxy {
+        [Environment]::SetEnvironmentVariable("http_proxy", "{{ .proxy }}", "User")
+        [Environment]::SetEnvironmentVariable("https_proxy", "{{ .proxy }}", "User")
         [Environment]::SetEnvironmentVariable("no_proxy", "{{ .noproxy }}", "User")
         hbr-Show-Proxy
 
-        $env:HTTP_PROXY = "http://127.0.0.1:3128"
-        $env:HTTPS_PROXY = "http://127.0.0.1:3128"
+        $env:HTTP_PROXY = "{{ .proxy }}"
+        $env:HTTPS_PROXY = "{{ .proxy }}"
     }
 
     function hbr-Disable-Proxy {
         [Environment]::SetEnvironmentVariable("http_proxy", $null, "User")
         [Environment]::SetEnvironmentVariable("https_proxy", $null, "User")
-        [Environment]::SetEnvironmentVariable("no_roxy", $null, "User")
+        [Environment]::SetEnvironmentVariable("no_proxy", $null, "User")
         $env:HTTP_PROXY = ""
         $env:HTTPS_PROXY = ""
         hbr-Show-Proxy
     }
+{{- end }}
 
     function hbr-Show-Proxy {
         [Environment]::GetEnvironmentVariable("http_proxy", "User")

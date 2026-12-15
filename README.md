@@ -26,8 +26,10 @@ Danach reicht `chezmoi update`, um Änderungen aus dem Repo zu holen und anzuwen
 - `workstation`: Workstation oder Dev-Rechner mit vollem Setup (fzf, direnv, Kiro, ...). Nein heißt Server: nur Basis-Zsh mit Prompt.
 - `managed`: verwalteter Rechner (z. B. Work-Laptop) mit eingeschränktem Paketset. Davon hängen Brewfile und der Docker-Link ab.
 - `gitlab`: Firmen-GitLab benutzen. Davon hängen Git-Credentials und glab ab.
-- `mirror`, `proxy`: Firmen-Mirror und Proxy. Jedes Flag fragt nach Firmen-Domain und Host-Präfix, die `no_proxy`-Domains nur beim Proxy.
-- E-Mail, Package-Mirror ja/nein, Proxy ja/nein, iTerm2 ja/nein.
+- `proxy`: Proxy-URL, z. B. `http://proxy.example.com:3128`. Leer lassen für keinen Proxy. Danach fragt `noproxy` nach, die Ausnahmen (kommagetrennt). Die Werte landen in PowerShell-Profil, `pip.ini`, `.npmrc` und `.gitconfig`.
+- `pipindex`, `npmregistry`: Paket-Index-URLs, z. B. eines Firmen-Mirrors. Leer lassen für die öffentlichen Standard-Index.
+- `gitlab`: Firmen-GitLab. Dann fragt `companydomain` und `gitlabprefix` nach.
+- E-Mail, iTerm2 ja/nein, Workstation ja/nein.
 
 Die Werte stehen nur lokal in `~/.config/chezmoi/chezmoi.toml`, nicht im Repo.
 

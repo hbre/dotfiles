@@ -1,50 +1,41 @@
 {{- $email := promptStringOnce . "email" "Email address" -}}
 
-{{- $mirror := promptBoolOnce . "mirror" "Use company package mirror (pip, npm)?" -}}
-{{- $proxy := promptBoolOnce . "proxy" "Use 127.0.0.1:3128 proxy?" -}}
+{{- /* Empty answer = no proxy / no custom index. Values are full URLs, e.g. http://proxy.example.com:3128 */ -}}
+{{- $proxy := promptStringOnce . "proxy" "HTTP(S) proxy URL (empty = no proxy)" "" -}}
+{{- $noproxy := "" -}}
+{{- if $proxy -}}
+{{-   $noproxy = promptStringOnce . "noproxy" "no_proxy hosts/domains, comma separated (empty = none)" "" -}}
+{{- end -}}
+{{- $pipindex := promptStringOnce . "pipindex" "pip index URL (empty = default PyPI)" "" -}}
+{{- $npmregistry := promptStringOnce . "npmregistry" "npm registry URL (empty = default npm)" "" -}}
 
 {{- $gitlab := promptBoolOnce . "gitlab" "Use company GitLab (git credentials, glab)?" -}}
 {{- $managed := promptBoolOnce . "managed" "Managed machine (restricted package set, no personal apps, e.g. work laptop)?" -}}
 {{- $workstation := promptBoolOnce . "workstation" "Workstation or dev machine (full zsh setup with prompt, fzf, brew extras)? No = server, plain zsh" -}}
 {{- $iterm2 := promptBoolOnce . "iterm2" "Load iTerm2 shell integration (macOS with iTerm2)?" -}}
 
-{{- /* Company hosts: ask the domain once, then only the host prefixes, e.g. "git" for git.<domain> */ -}}
+{{- /* Company GitLab: ask the domain once, then only the host prefix, e.g. "git" for git.<domain> */ -}}
 {{- $companydomain := "" -}}
 {{- $gitlabprefix := "" -}}
-{{- $mirrorprefix := "" -}}
-{{- $proxyprefix := "" -}}
-{{- $noproxy := "" -}}
-{{- if or $gitlab $mirror $proxy -}}
-{{-   $companydomain = promptStringOnce . "companydomain" "Company domain (hosts are <prefix>.<domain>)" -}}
-{{- end -}}
 {{- if $gitlab -}}
+{{-   $companydomain = promptStringOnce . "companydomain" "Company domain (GitLab host is <prefix>.<domain>)" -}}
 {{-   $gitlabprefix = promptStringOnce . "gitlabprefix" "GitLab host prefix" "git" -}}
-{{- end -}}
-{{- if $mirror -}}
-{{-   $mirrorprefix = promptStringOnce . "mirrorprefix" "Package mirror host prefix" "mirror" -}}
-{{- end -}}
-{{- if $proxy -}}
-{{-   $proxyprefix = promptStringOnce . "proxyprefix" "Company proxy host prefix" "proxy-prefix" -}}
-{{-   $noproxy = promptStringOnce . "noproxy" "no_proxy domains (comma separated)" -}}
 {{- end -}}
 
 
 [data]
     email = {{ $email | quote }}
-    proxy = {{ $proxy }}
-    mirror = {{ $mirror }}
+    proxy = {{ $proxy | quote }}
+    noproxy = {{ $noproxy | quote }}
+    pipindex = {{ $pipindex | quote }}
+    npmregistry = {{ $npmregistry | quote }}
     gitlab = {{ $gitlab }}
     managed = {{ $managed }}
     workstation = {{ $workstation }}
     iterm2 = {{ $iterm2 }}
     companydomain = {{ $companydomain | quote }}
     gitlabprefix = {{ $gitlabprefix | quote }}
-    mirrorprefix = {{ $mirrorprefix | quote }}
-    proxyprefix = {{ $proxyprefix | quote }}
     gitlabhost = {{ if $gitlabprefix }}{{ printf "%s.%s" $gitlabprefix $companydomain | quote }}{{ else }}""{{ end }}
-    mirrorhost = {{ if $mirrorprefix }}{{ printf "%s.%s" $mirrorprefix $companydomain | quote }}{{ else }}""{{ end }}
-    proxyhost = {{ if $proxyprefix }}{{ printf "%s.%s" $proxyprefix $companydomain | quote }}{{ else }}""{{ end }}
-    noproxy = {{ $noproxy | quote }}
 
 
 [edit]
