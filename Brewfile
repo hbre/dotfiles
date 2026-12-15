@@ -8,5 +8,6 @@
 
 brew "chezmoi"   # dotfiles manager, this repo
 brew "gh"        # GitHub CLI, also used as git credential helper
+brew "glab"      # GitLab CLI, used as git credential helper for gitlab.com
 brew "git"       # newer git than most distros ship
 brew "ripgrep"   # fast grep, used by many editors and tools

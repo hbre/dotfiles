@@ -9,12 +9,21 @@
 	name = Henning Bredenkötter
 	email = {{ .email | quote }}
 
+{{- if eq .chezmoi.os "darwin" }}
+# Fallback for all other hosts: macOS Keychain. Must come before the per-host
+# sections below, because an empty helper there resets the list for that host.
+[credential]
+	helper = osxkeychain
+{{- end }}
 [credential "https://github.com"]
 	helper =
 	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
 	helper = !gh auth git-credential
+[credential "https://gitlab.com"]
+	helper =
+	helper = !glab auth git-credential
 [color]
 	branch = auto
 	diff = auto
