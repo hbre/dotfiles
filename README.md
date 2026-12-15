@@ -5,6 +5,7 @@
 ### chezmoi.io
 
 dotfiles Manager. Beim ersten `chezmoi init` wird gefragt, ob es ein Work-Rechner ist (`work`); davon hängen Brewfile, Git-Config und Proxy ab.
+Auf Work-Rechnern fragt `chezmoi init` zusätzlich nach der Firmen-Domain und nur noch den Host-Präfixen (GitLab, mirror, Proxy) und den `no_proxy`-Domains. Die Werte stehen nur lokal in `~/.config/chezmoi/chezmoi.toml`, nicht im Repo. Nach Änderungen an `.chezmoi.toml.tmpl` einmal `chezmoi init` wiederholen.
 
 ```bash
 chezmoi init https://github.com/hbre/dotfiles.git
@@ -66,7 +67,7 @@ Profil: `Documents/PowerShell/Microsoft.PowerShell_profile.ps1`, lädt ebenfalls
 
 ```powershell
 # if mirror
-Register-PSRepository -Name powershellgallery-api-v2-remote -SourceLocation https://mirror.example.com/api/nuget/powershellgallery-api-v2-remote -InstallationPolicy Trusted
+Register-PSRepository -Name powershellgallery-api-v2-remote -SourceLocation https://<mirror-host>/api/nuget/powershellgallery-api-v2-remote -InstallationPolicy Trusted
 # endif mirror
 install-module PSReadLine -Force
 install-module PowerShellGet
@@ -118,5 +119,5 @@ dotnet tool install --global placeholder-tool
 
 ## security
 
-chezmoi secret keyring set --service=mirror --user=USERNAME
-chezmoi secret keyring set --service=gitlab --user=USERNAME
+chezmoi secret keyring set --service=mirror --user=<gitlabuser>
+chezmoi secret keyring set --service=gitlab --user=<gitlabuser>

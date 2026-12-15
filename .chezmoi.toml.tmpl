@@ -6,6 +6,26 @@
 
 {{- $managed := promptBoolOnce . "work" "Work Machine?" -}}
 
+{{- /* Company hosts: ask the domain once, then only the host prefixes, e.g. "git" for git.<domain> */ -}}
+{{- $companydomain := "" -}}
+{{- $gitlabprefix := "" -}}
+{{- $mirrorprefix := "" -}}
+{{- $proxyprefix := "" -}}
+{{- $noproxy := "" -}}
+{{- if or $managed $mirror $proxy -}}
+{{-   $companydomain = promptStringOnce . "companydomain" "Company domain (hosts are <prefix>.<domain>)" -}}
+{{- end -}}
+{{- if $managed -}}
+{{-   $gitlabprefix = promptStringOnce . "gitlabprefix" "GitLab host prefix" -}}
+{{- end -}}
+{{- if $mirror -}}
+{{-   $mirrorprefix = promptStringOnce . "mirrorprefix" "mirror host prefix" -}}
+{{- end -}}
+{{- if $proxy -}}
+{{-   $proxyprefix = promptStringOnce . "proxyprefix" "Company proxy host prefix" -}}
+{{-   $noproxy = promptStringOnce . "noproxy" "no_proxy domains (comma separated)" -}}
+{{- end -}}
+
 
 [data]
     email = {{ $email | quote }}
@@ -13,6 +33,14 @@
     proxy = {{ $proxy }}
     mirror = {{ $mirror }}
     managed = {{ $managed }}
+    companydomain = {{ $companydomain | quote }}
+    gitlabprefix = {{ $gitlabprefix | quote }}
+    mirrorprefix = {{ $mirrorprefix | quote }}
+    proxyprefix = {{ $proxyprefix | quote }}
+    gitlabhost = {{ if $gitlabprefix }}{{ printf "%s.%s" $gitlabprefix $companydomain | quote }}{{ else }}""{{ end }}
+    mirrorhost = {{ if $mirrorprefix }}{{ printf "%s.%s" $mirrorprefix $companydomain | quote }}{{ else }}""{{ end }}
+    proxyhost = {{ if $proxyprefix }}{{ printf "%s.%s" $proxyprefix $companydomain | quote }}{{ else }}""{{ end }}
+    noproxy = {{ $noproxy | quote }}
 
 
 [edit]

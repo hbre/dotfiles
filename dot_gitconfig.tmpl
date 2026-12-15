@@ -53,7 +53,7 @@
 {{- end }}
 
 {{- if .managed }}
-[credential "https://gitlab.example.com"]
+[credential "https://{{ .gitlabhost }}"]
     provider = generic	
 {{- end }}
 

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project>
 	<paths>
-		<left>C:\Users\USERNAME\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json</left>
-		<right>C:\Users\USERNAME\github\dotfiles\Windows Terminal Settings\settings.json</right>
+		<left>C:\Users\<user>\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json</left>
+		<right>C:\Users\<user>\github\dotfiles\Windows Terminal Settings\settings.json</right>
 		<filter>*.*</filter>
 		<subfolders>1</subfolders>
 		<left-readonly>0</left-readonly>

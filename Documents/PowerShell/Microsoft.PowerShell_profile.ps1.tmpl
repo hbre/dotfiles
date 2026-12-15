@@ -67,7 +67,7 @@ $time = Measure-Command {
     function hbr-Enable-Proxy-localhost {
         [Environment]::SetEnvironmentVariable("http_proxy", "http://127.0.0.1:3128", "User")
         [Environment]::SetEnvironmentVariable("https_proxy", "http://127.0.0.1:3128", "User")
-        [Environment]::SetEnvironmentVariable("no_proxy", "internal.example.com", "User")
+        [Environment]::SetEnvironmentVariable("no_proxy", "{{ .noproxy }}", "User")
         hbr-Show-Proxy
 
         $env:HTTP_PROXY = "http://127.0.0.1:3128"
