@@ -24,7 +24,7 @@ iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
 refreshenv
 scoop config proxy 127.0.0.1:3128
 
-scoop install sudo starship ripgrep lessmsi gow dark chezmoi 7zip oh-my-posh
+scoop install sudo ripgrep lessmsi gow dark chezmoi 7zip
 scoop bucket add extras
 ```
 
@@ -47,10 +47,8 @@ git config user.name "hbre"
 # if mirror
 Register-PSRepository -Name powershellgallery-api-v2-remote -SourceLocation https://mirror.example.com/api/nuget/powershellgallery-api-v2-remote -InstallationPolicy Trusted
 # endif mirror
-Uninstall-Module oh-my-posh -AllVersions
 install-module PSReadLine -Force
 install-module PowerShellGet
-install-module posh-git
 install-module Get-ChildItemColor
 ```
 

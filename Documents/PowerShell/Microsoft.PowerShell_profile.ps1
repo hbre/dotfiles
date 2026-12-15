@@ -101,7 +101,6 @@ $time = Measure-Command {
         Install-Module CredentialManager -Force
         Install-Module Get-ChildItemColor -Force
         Install-Module OAuth2PS -Force
-        Install-Module posh-git -Force
         Install-Module PPS -Force
         Install-Module PSReadLine -Force
     }
@@ -168,13 +167,6 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
 
-$time = Measure-Command {
-    Write-Host "posh-git... ".PadLeft(70) -ForegroundColor green -NoNewline
-      
-    Import-Module posh-git
-}
-Write-Host "$($time.Milliseconds)ms"
-        
 # $time = Measure-Command {
 # 
 #     Write-Host "lab completion (from https://github.com/lighttiger2505/lab)... ".PadLeft(70) -foregroundcolor green -NoNewline
@@ -188,15 +180,6 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
 
-# $time = Measure-Command {
-#     Write-Host "oh-my-posh... ".PadLeft(70) -ForegroundColor green -NoNewline
-    
-# oh-my-posh init pwsh | Invoke-Expression    
-# Set-PoshPrompt hbr
-# }
-# Write-Host "$($time.Milliseconds)ms"
-
-
 Write-Host "Set-PSReadLineOption... ".PadLeft(70) -ForegroundColor green -NoNewline
 $time = Measure-Command {
     Import-Module PsReadLine
@@ -207,22 +190,9 @@ $time = Measure-Command {
 }
 Write-Host "$($time.Milliseconds)ms"
 
-Write-Host "starship init powershell... ".PadLeft(70) -ForegroundColor green -NoNewline
+Write-Host "prompt... ".PadLeft(70) -ForegroundColor green -NoNewline
 $time = Measure-Command {
-    function Invoke-Starship-PreCommand {
-        $shortuser = $env:USERNAME
-        if ($shortuser -eq "USERNAME") {
-            $shortuser = "user-placeholder"
-        }
-        $hostName = $env:COMPUTERNAME
-        if ($hostName.StartsWith("LAPTOP")) {
-            $hostName = "host-placeholder"
-        }
-        $host.ui.Write("`e]0; PS> $shortuser@$hostName`: $pwd `a")
-    }
- 
-    $ENV:STARSHIP_CONFIG = "$($ENV:USERPROFILE)\GitHub\dotfiles\starship.toml"
-    Invoke-Expression (&starship init powershell)    
+    # Shared with macOS/Linux, built-in PowerShell only: no starship, oh-my-posh or posh-git
+    . "$HOME\.config\powershell\prompt.ps1"
 }
 Write-Host "$($time.Milliseconds)ms"
-

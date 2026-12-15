@@ -47,6 +47,7 @@ typeset -g _last_duration=""
 typeset -g _cmd_start=""
 typeset -g _default_user="{{ .chezmoi.username }}"
 typeset -g _identity=""
+typeset -g _venv=""
 
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git*' check-for-changes true
@@ -54,7 +55,22 @@ zstyle ':vcs_info:git*' stagedstr '%F{114}+%f'
 zstyle ':vcs_info:git*' unstagedstr '%F{203}!%f'
 zstyle ':vcs_info:git*' formats " %F{141}${_git_icon} %b%f %c%u%m"
 zstyle ':vcs_info:git*' actionformats " %F{141}${_git_icon} %b%f %F{203}(%a)%f %c%u%m"
-zstyle ':vcs_info:git*+set-message:*' hooks git-ahead-behind
+zstyle ':vcs_info:git*+set-message:*' hooks git-untracked git-stash git-ahead-behind
+
+# Untracked files (?) next to the staged/unstaged markers
++vi-git-untracked() {
+  [[ -n $(git ls-files --others --exclude-standard 2>/dev/null | head -n1) ]] \
+    && hook_com[unstaged]+='%F{209}?%f'
+  return 0
+}
+
+# Stash entries, shown as ≡n
++vi-git-stash() {
+  local n
+  n=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null)
+  (( ${n:-0} > 0 )) && hook_com[misc]+=" %F{180}≡${n}%f"
+  return 0
+}
 
 # Ahead/behind the upstream branch, shown as ⇡n ⇣n after the branch
 +vi-git-ahead-behind() {
@@ -79,19 +95,26 @@ _fmt_duration() {
 
 _prompt_preexec() { _cmd_start=$EPOCHREALTIME }
 
-# Identity in the prompt: user@host over SSH, user alone if it is not the default user (e.g. root)
+# Identity in the prompt: hostname always. Orange user@host over SSH or when not the
+# default user (e.g. root), dim host alone on the local machine.
 _prompt_identity() {
-  if [[ -n $SSH_CONNECTION ]]; then
+  if [[ -n $SSH_CONNECTION || $USER != $_default_user ]]; then
     _identity="%F{214}%n@%m%f "
-  elif [[ $USER != $_default_user ]]; then
-    _identity="%F{214}%n%f "
   else
-    _identity=""
+    _identity="%F{244}%m%f "
   fi
+}
+
+# Active Python venv, shown as (name); the venv's own prompt change is switched off
+export VIRTUAL_ENV_DISABLE_PROMPT=1
+_prompt_venv() {
+  _venv=""
+  [[ -n $VIRTUAL_ENV ]] && _venv="%F{179}(${VIRTUAL_ENV:t})%f "
 }
 
 _prompt_precmd() {
   _prompt_identity
+  _prompt_venv
   _last_duration=""
   if [[ -n $_cmd_start ]]; then
     local elapsed=$(( EPOCHREALTIME - _cmd_start ))
@@ -105,16 +128,11 @@ _prompt_precmd() {
 add-zsh-hook preexec _prompt_preexec
 add-zsh-hook precmd _prompt_precmd
 
-# Line 1: directory and git info. Line 2: prompt character, green or red by exit status
-PROMPT='${_identity}%F{39}%B%~%b%f${vcs_info_msg_0_}
+# Line 1: host, venv, directory, git info. Line 2: prompt character, green or red by exit status
+PROMPT='${_identity}${_venv}%F{39}%B%~%b%f${vcs_info_msg_0_}
 %(?.%F{76}.%F{203})❯%f '
-# Right side: exit status if the last command failed, its duration if it took >= 1s
-RPROMPT='%(?..%F{203}✘ %?%f )%F{244}${_last_duration}%f'
-
-# oh-my-posh replaces the built-in prompt above, only if installed (brew bundle)
-if command -v oh-my-posh >/dev/null; then
-  eval "$(oh-my-posh init zsh --config 'jandedobbeleer')"
-fi
+# Right side: exit status if the last command failed, background jobs, duration if >= 1s, time
+RPROMPT='%(?..%F{203}✘ %?%f )%(1j.%F{80}✦%j%f .)%F{244}${_last_duration:+${_last_duration} }%*%f'
 
 # Ruby versions (Homebrew chruby), only if installed
 if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
