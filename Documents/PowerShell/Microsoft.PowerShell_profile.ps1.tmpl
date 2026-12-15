@@ -138,17 +138,10 @@ $time = Measure-Command {
 Write-Host "$($time.Milliseconds)ms"
 
 $time = Measure-Command {
-    Write-Host "nuke, dotnet, ... ".PadLeft(70) -ForegroundColor green -NoNewline
+    Write-Host "nuke... ".PadLeft(70) -ForegroundColor green -NoNewline
     Register-ArgumentCompleter -Native -CommandName nuke -ScriptBlock {
         param($commandName, $wordToComplete, $cursorPosition)
         nuke :complete "$wordToComplete" | ForEach-Object {
-            [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
-        }
-    }
-    # PowerShell parameter completion shim for the dotnet CLI 
-    Register-ArgumentCompleter -Native -CommandName dotnet -ScriptBlock {
-        param($commandName, $wordToComplete, $cursorPosition)
-        dotnet complete --position $cursorPosition "$wordToComplete" | ForEach-Object {
             [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
         }
     }
@@ -174,19 +167,11 @@ Write-Host "$($time.Milliseconds)ms"
 # }
 # Write-Host "$($time.Milliseconds)ms"
 
-$time = Measure-Command {
-    Write-Host "glab completion... (from https://github.com/profclems/glab#scoop) ".PadLeft(70) -ForegroundColor green -NoNewline
-    glab completion --shell powershell | Out-String | Invoke-Expression
-}
-Write-Host "$($time.Milliseconds)ms"
 
-Write-Host "Set-PSReadLineOption... ".PadLeft(70) -ForegroundColor green -NoNewline
+Write-Host "completion... ".PadLeft(70) -ForegroundColor green -NoNewline
 $time = Measure-Command {
-    Import-Module PsReadLine
-	
-    Get-Module PsReadLine
-    Set-PSReadlineKeyHandler -Key Tab -Function MenuComplete
-    Set-PSReadLineOption -PredictionViewStyle ListView -PredictionSource History -HistoryNoDuplicates 
+    # Shared with macOS/Linux: PSReadLine options plus gh, glab, chezmoi, uv, rg, docker, dotnet
+    . "$HOME\.config\powershell\completion.ps1"
 }
 Write-Host "$($time.Milliseconds)ms"
 
