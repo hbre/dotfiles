@@ -26,18 +26,65 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*' menu select
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# Prompt: two lines, path on top, git info (branch, staged +, unstaged !) below
-autoload -Uz vcs_info
+# Prompt: built-in zsh only (vcs_info, zsh/datetime, PROMPT_SUBST)
+zmodload zsh/datetime
+autoload -Uz vcs_info add-zsh-hook
 setopt PROMPT_SUBST
+
+typeset -g _git_icon=$''   # branch glyph, needs a Nerd Font
+typeset -g _last_duration=""
+typeset -g _cmd_start=""
+
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git*' check-for-changes true
-zstyle ':vcs_info:git*' stagedstr '+'
-zstyle ':vcs_info:git*' unstagedstr '!'
-zstyle ':vcs_info:git*' formats ' %F{magenta}%b%f %F{yellow}%c%u%f'
-zstyle ':vcs_info:git*' actionformats ' %F{magenta}%b%f|%F{red}%a%f %F{yellow}%c%u%f'
-precmd() { vcs_info }
-PROMPT='%F{blue}%~%f${vcs_info_msg_0_}
-%(?.%F{green}.%F{red})❯%f '
+zstyle ':vcs_info:git*' stagedstr '%F{114}+%f'
+zstyle ':vcs_info:git*' unstagedstr '%F{203}!%f'
+zstyle ':vcs_info:git*' formats " %F{141}${_git_icon} %b%f %c%u%m"
+zstyle ':vcs_info:git*' actionformats " %F{141}${_git_icon} %b%f %F{203}(%a)%f %c%u%m"
+zstyle ':vcs_info:git*+set-message:*' hooks git-ahead-behind
+
+# Ahead/behind the upstream branch, shown as ⇡n ⇣n after the branch
++vi-git-ahead-behind() {
+  local -a counts
+  counts=( ${=$(git rev-list --left-right --count 'HEAD...@{upstream}' 2>/dev/null)} )
+  (( ${counts[1]:-0} > 0 )) && hook_com[misc]+=" %F{80}⇡${counts[1]}%f"
+  (( ${counts[2]:-0} > 0 )) && hook_com[misc]+=" %F{80}⇣${counts[2]}%f"
+  return 0
+}
+
+# "1h2m", "3m4s", "5s" for the duration of the last command
+_fmt_duration() {
+  local s=${1%.*}
+  if (( s >= 3600 )); then
+    print -r -- "$((s / 3600))h$(( (s % 3600) / 60 ))m"
+  elif (( s >= 60 )); then
+    print -r -- "$((s / 60))m$((s % 60))s"
+  else
+    print -r -- "${s}s"
+  fi
+}
+
+_prompt_preexec() { _cmd_start=$EPOCHREALTIME }
+
+_prompt_precmd() {
+  _last_duration=""
+  if [[ -n $_cmd_start ]]; then
+    local elapsed=$(( EPOCHREALTIME - _cmd_start ))
+    (( elapsed >= 1 )) && _last_duration=$(_fmt_duration $elapsed)
+    _cmd_start=""
+  fi
+  vcs_info
+  print -Pn "\e]0;%~\a"   # terminal tab title: current directory
+}
+
+add-zsh-hook preexec _prompt_preexec
+add-zsh-hook precmd _prompt_precmd
+
+# Line 1: directory and git info. Line 2: prompt character, green or red by exit status
+PROMPT='%F{39}%B%~%b%f${vcs_info_msg_0_}
+%(?.%F{76}.%F{203})❯%f '
+# Right side: exit status if the last command failed, its duration if it took >= 1s
+RPROMPT='%(?..%F{203}✘ %?%f )%F{244}${_last_duration}%f'
 
 alias sudo="sudo "
 
