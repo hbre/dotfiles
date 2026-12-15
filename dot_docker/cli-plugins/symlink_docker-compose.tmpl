@@ -1,0 +1,10 @@
+{{- /* docker compose: the docker CLI only finds plugins in ~/.docker/cli-plugins, so link the brew binary there. Brewfile provides it. */ -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   if eq .chezmoi.arch "arm64" -}}
+/opt/homebrew/bin/docker-compose
+{{-   else -}}
+/usr/local/bin/docker-compose
+{{-   end -}}
+{{- else -}}
+/home/linuxbrew/.linuxbrew/bin/docker-compose
+{{- end -}}

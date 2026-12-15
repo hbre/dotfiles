@@ -26,3 +26,8 @@ Documents
 {{- if eq .chezmoi.os "windows" }}
 .zshrc
 {{- end }}
+
+{{- if or .managed (eq .chezmoi.os "windows") }}
+# docker compose link points at the brew binary, which work machines do not install
+.docker/cli-plugins
+{{- end }}
