@@ -15,7 +15,7 @@ Documents
 {{- end }}
 
 {{- if not .workstation }}
-.config/zsh
+.config/zsh/workstation.zsh
 {{- end }}
 
 {{- if eq .chezmoi.os "windows" }}

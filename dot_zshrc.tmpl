@@ -37,6 +37,10 @@ typeset -g _zcomp_regen=""
 [[ -d $_zcomp_dir ]] || mkdir -p "$_zcomp_dir"
 fpath=("$_zcomp_dir" $fpath)
 [[ -d $HOME/.docker/completions ]] && fpath=("$HOME/.docker/completions" $fpath)
+# Own completions from this repo (7z, ...), always there on every host
+_zown="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/completions"
+[[ -d $_zown ]] && fpath=("$_zown" $fpath)
+unset _zown
 
 # _gen_completion <command> <generator command...>
 _gen_completion() {
@@ -58,13 +62,17 @@ _gen_completion chezmoi chezmoi completion zsh
 _gen_completion uv uv generate-shell-completion zsh
 _gen_completion rg rg --generate complete-zsh
 
-# Full compinit only once a day or when a new completion script appeared; otherwise skip the
+# Full compinit once a day, or when a new completion script appeared, or when an fpath dir
+# changed since the last dump (brew installs its completions later). Otherwise skip the
 # security scan (-C), which makes shell start noticeably faster.
 autoload -Uz compinit
 () {
   setopt local_options extended_glob
-  local dump="${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump"
-  if [[ -z $_zcomp_regen && -n $dump(#qN.mh-24) ]]; then
+  local dump="${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump" d stale=""
+  for d in $fpath; do
+    [[ -d $d && $d -nt $dump ]] && { stale=1; break; }
+  done
+  if [[ -z $_zcomp_regen && -z $stale && -n $dump(#qN.mh-24) ]]; then
     compinit -C -d "$dump"
   else
     compinit -d "$dump"

@@ -1,0 +1,16 @@
+#compdef 7z 7zz 7za 7zr
+# Completion for 7-Zip (7z, 7zz on macOS) and p7zip (7za, 7zr). Plain zsh, no plugin.
+# Covers the commands and the switches used most often.
+_arguments -s \
+  '1:command:(a b d e h i l rn t u x)' \
+  '-t-[archive type]:archive type:(7z zip gzip bzip2 tar xz wim)' \
+  '-p-[password]:password:' \
+  '-mx-[compression level]:level:(0 1 3 5 7 9)' \
+  '-mmt-[number of threads]:threads:' \
+  '-o-[output directory]:directory:_directories' \
+  '-x-[exclude pattern]:pattern:' \
+  '-i-[include pattern]:pattern:' \
+  '-y[assume yes on all prompts]' \
+  '-r[recurse subdirectories]' \
+  '-bd[disable progress indicator]' \
+  '*:file:_files'
