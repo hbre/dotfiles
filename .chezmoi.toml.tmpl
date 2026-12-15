@@ -5,6 +5,7 @@
 {{- $proxy := promptBoolOnce . "proxy" "Use 127.0.0.1:3128 proxy?" -}}
 
 {{- $managed := promptBoolOnce . "work" "Work Machine?" -}}
+{{- $workstation := promptBoolOnce . "workstation" "Workstation or dev machine (full zsh setup with prompt, fzf, brew extras)? No = server, plain zsh" -}}
 
 {{- /* Company hosts: ask the domain once, then only the host prefixes, e.g. "git" for git.<domain> */ -}}
 {{- $companydomain := "" -}}
@@ -33,6 +34,7 @@
     proxy = {{ $proxy }}
     mirror = {{ $mirror }}
     managed = {{ $managed }}
+    workstation = {{ $workstation }}
     companydomain = {{ $companydomain | quote }}
     gitlabprefix = {{ $gitlabprefix | quote }}
     mirrorprefix = {{ $mirrorprefix | quote }}

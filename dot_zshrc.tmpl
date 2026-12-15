@@ -1,4 +1,5 @@
-# Plain zsh, no framework or plugin manager. Only built-in zsh features.
+# Shell setup for every host, servers included. Plain zsh, no framework.
+# Dev-machine extras (fzf, direnv, ruby, kiro, ...) come from ~/.config/zsh/workstation.zsh.
 
 # Homebrew (Linuxbrew, macOS): only if installed, puts gh, chezmoi, ... on PATH
 if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
@@ -8,7 +9,6 @@ elif [[ -x /opt/homebrew/bin/brew ]]; then
 elif [[ -x /usr/local/bin/brew ]]; then
   eval "$(/usr/local/bin/brew shellenv)"
 fi
-
 # Tool messages in English (git, gh, brew, ...). Only the language of messages changes.
 export LANGUAGE=en                 # gettext picks this before LC_MESSAGES
 export LC_MESSAGES=en_US.UTF-8
@@ -113,15 +113,26 @@ bindkey '^[[B' down-line-or-beginning-search
 bindkey '^[OB' down-line-or-beginning-search
 bindkey '^[[Z' reverse-menu-complete
 
-# fzf (only if installed): Ctrl-R fuzzy history, Ctrl-T files, Alt-C directories
-(( $+commands[fzf] )) && source <(fzf --zsh)
 
 # Autosuggestions (grey ghost text from history), only if installed, personal machines only
 for _f in /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
           /home/linuxbrew/.linuxbrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
-          /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+          /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+          /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
   if [[ -r $_f ]]; then
     ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+    source "$_f"
+    break
+  fi
+done
+unset _f
+
+# Syntax highlighting from the package manager, must be sourced last of the plugins
+for _f in /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+          /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+          /home/linuxbrew/.linuxbrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+          /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  if [[ -r $_f ]]; then
     source "$_f"
     break
   fi
@@ -224,27 +235,9 @@ PROMPT='${_identity}${_venv}%F{39}%B%~%b%f${vcs_info_msg_0_}
 # Right side: exit status if the last command failed, background jobs, duration if >= 1s, time
 RPROMPT='%(?..%F{203}✘ %?%f )%(1j.%F{80}✦%j%f .)%F{244}${_last_duration:+${_last_duration} }%*%f'
 
-# Ruby versions (Homebrew chruby), only if installed
-if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
-  source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
-  source /opt/homebrew/opt/chruby/share/chruby/auto.sh
-fi
-
-# direnv: per-directory environments, only if installed
-command -v direnv >/dev/null && eval "$(direnv hook zsh)"
-
-# Kiro terminal shell integration, only inside Kiro
-if [[ "$TERM_PROGRAM" == "kiro" ]] && command -v kiro >/dev/null; then
-  . "$(kiro --locate-shell-integration-path zsh)"
-fi
-
 alias sudo="sudo "
 
-# Tailscale CLI on macOS, only if the app is installed
-[[ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
-
-# machine-specific configuration
-{{- if hasPrefix "host-placeholder" (lower .chezmoi.hostname) }}
-
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
-{{- end }}
+# Dev-machine extras (fzf, direnv, ruby, kiro, ...), only on workstations
+_zws="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/workstation.zsh"
+[[ -r $_zws ]] && source "$_zws"
+unset _zws

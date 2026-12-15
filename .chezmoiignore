@@ -13,8 +13,13 @@ AppData
 Documents
 {{- end }}
 
+{{- if not .workstation }}
+.config/zsh
+{{- end }}
+
 {{- if eq .chezmoi.os "windows" }}
 .config/homebrew
+.config/zsh
 {{- end }}
 
 {{- if eq .chezmoi.os "windows" }}
