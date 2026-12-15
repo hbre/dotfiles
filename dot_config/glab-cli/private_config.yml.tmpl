@@ -11,21 +11,18 @@ check_update: false
 # Whether or not to display hyperlink escapes when listing things like issues or MRs
 display_hyperlinks: false
 # configuration specific for gitlab instances
+# Access tokens are not stored in this file: glab keeps them in the OS keyring. Sign in with `glab auth login`.
 hosts:
     gitlab.com:
         # What protocol to use to access the api endpoint. Supported values: http, https
         api_protocol: https
         # Configure host for api endpoint, defaults to the host itself
         api_host: gitlab.com
-        # Your GitLab access token. Get an access token at https://gitlab.com/-/profile/personal_access_tokens
-        token:
-{{- if .managed }}        
+{{- if .gitlab }}
     {{ .gitlabhost }}:
-        token: {{ keyring "gitlab" .gitlabuser }}
         api_host: {{ .gitlabhost }}
         git_protocol: https
         api_protocol: https
-        user: {{ .gitlabuser }}
 # Default GitLab hostname to use
 host: {{ .gitlabhost }}
 {{ else }}

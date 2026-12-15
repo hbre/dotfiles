@@ -26,7 +26,7 @@ fi
 [[ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 
 # machine-specific configuration
-{{- if hasPrefix "host-placeholder" (lower .chezmoi.hostname) }}
+{{- if .iterm2 }}
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 {{- end }}

@@ -1,11 +1,12 @@
 {{- $email := promptStringOnce . "email" "Email address" -}}
-{{- $gitlabuser := promptStringOnce . "gitlabuser" "gitlabuser name?" -}}
 
-{{- $mirror := promptBoolOnce . "mirror" "Use mirror?" -}}
+{{- $mirror := promptBoolOnce . "mirror" "Use company package mirror (pip, npm)?" -}}
 {{- $proxy := promptBoolOnce . "proxy" "Use 127.0.0.1:3128 proxy?" -}}
 
-{{- $managed := promptBoolOnce . "work" "Work Machine?" -}}
+{{- $gitlab := promptBoolOnce . "gitlab" "Use company GitLab (git credentials, glab)?" -}}
+{{- $managed := promptBoolOnce . "managed" "Managed machine (restricted package set, no personal apps, e.g. work laptop)?" -}}
 {{- $workstation := promptBoolOnce . "workstation" "Workstation or dev machine (full zsh setup with prompt, fzf, brew extras)? No = server, plain zsh" -}}
+{{- $iterm2 := promptBoolOnce . "iterm2" "Load iTerm2 shell integration (macOS with iTerm2)?" -}}
 
 {{- /* Company hosts: ask the domain once, then only the host prefixes, e.g. "git" for git.<domain> */ -}}
 {{- $companydomain := "" -}}
@@ -13,14 +14,14 @@
 {{- $mirrorprefix := "" -}}
 {{- $proxyprefix := "" -}}
 {{- $noproxy := "" -}}
-{{- if or $managed $mirror $proxy -}}
+{{- if or $gitlab $mirror $proxy -}}
 {{-   $companydomain = promptStringOnce . "companydomain" "Company domain (hosts are <prefix>.<domain>)" -}}
 {{- end -}}
-{{- if $managed -}}
+{{- if $gitlab -}}
 {{-   $gitlabprefix = promptStringOnce . "gitlabprefix" "GitLab host prefix" "git" -}}
 {{- end -}}
 {{- if $mirror -}}
-{{-   $mirrorprefix = promptStringOnce . "mirrorprefix" "mirror host prefix" "mirror" -}}
+{{-   $mirrorprefix = promptStringOnce . "mirrorprefix" "Package mirror host prefix" "mirror" -}}
 {{- end -}}
 {{- if $proxy -}}
 {{-   $proxyprefix = promptStringOnce . "proxyprefix" "Company proxy host prefix" "proxy-prefix" -}}
@@ -30,11 +31,12 @@
 
 [data]
     email = {{ $email | quote }}
-    gitlabuser = {{ $gitlabuser | quote }}
     proxy = {{ $proxy }}
     mirror = {{ $mirror }}
+    gitlab = {{ $gitlab }}
     managed = {{ $managed }}
     workstation = {{ $workstation }}
+    iterm2 = {{ $iterm2 }}
     companydomain = {{ $companydomain | quote }}
     gitlabprefix = {{ $gitlabprefix | quote }}
     mirrorprefix = {{ $mirrorprefix | quote }}

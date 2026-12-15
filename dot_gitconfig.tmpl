@@ -52,7 +52,7 @@
     proxy = http://127.0.0.1:3128
 {{- end }}
 
-{{- if .managed }}
+{{- if .gitlab }}
 [credential "https://{{ .gitlabhost }}"]
     provider = generic	
 {{- end }}

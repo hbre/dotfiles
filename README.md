@@ -24,9 +24,10 @@ Danach reicht `chezmoi update`, um Änderungen aus dem Repo zu holen und anzuwen
 `chezmoi init` fragt beim ersten Lauf ab (nach Änderungen an `.chezmoi.toml.tmpl` einmal erneut `chezmoi init`):
 
 - `workstation`: Workstation oder Dev-Rechner mit vollem Setup (fzf, direnv, Kiro, ...). Nein heißt Server: nur Basis-Zsh mit Prompt.
-- `work`: Work-Rechner. Davon hängen Brewfile, Git-Config und Proxy ab.
-- Auf Work-Rechnern zusätzlich Firmen-Domain und Host-Präfixe (GitLab, mirror, Proxy) und die `no_proxy`-Domains.
-- E-Mail, GitLab-Benutzername, mirror ja/nein, Proxy ja/nein.
+- `managed`: verwalteter Rechner (z. B. Work-Laptop) mit eingeschränktem Paketset. Davon hängen Brewfile und der Docker-Link ab.
+- `gitlab`: Firmen-GitLab benutzen. Davon hängen Git-Credentials und glab ab.
+- `mirror`, `proxy`: Firmen-Mirror und Proxy. Jedes Flag fragt nach Firmen-Domain und Host-Präfix, die `no_proxy`-Domains nur beim Proxy.
+- E-Mail, Package-Mirror ja/nein, Proxy ja/nein, iTerm2 ja/nein.
 
 Die Werte stehen nur lokal in `~/.config/chezmoi/chezmoi.toml`, nicht im Repo.
 
@@ -56,7 +57,7 @@ Zsh und PowerShell nutzen einen Prompt ohne zusätzliche Tools (kein oh-my-posh,
 
 ## Homebrew (macOS und Linux)
 
-Das Brewfile wird von chezmoi nach `~/.config/homebrew/Brewfile` gerendert. Es enthält Blöcke für alle Rechner, Work, Work mac, privat und privat mac; auf Work-Rechnern kommen nur die dienstlich erlaubten Pakete.
+Das Brewfile wird von chezmoi nach `~/.config/homebrew/Brewfile` gerendert. Es enthält Blöcke für alle Rechner, Managed, Managed mac, privat und privat mac; auf verwalteten Rechnern kommen nur die erlaubten Pakete.
 
 ```bash
 brew bundle --file=~/.config/homebrew/Brewfile        # installieren
@@ -89,9 +90,8 @@ dotnet tool install --global nuke.globaltool
 
 ## Security
 
-Die Zugangsdaten für mirror und GitLab liegen im Keyring und nicht im Repo:
+Das Repo enthält keine Zugangsdaten. Tokens landen im Schlüsselbund des Systems, nicht in dieser Config. Für GitLab auf Rechnern mit `gitlab`-Flag meldet sich `glab` selbst an:
 
 ```bash
-chezmoi secret keyring set --service=mirror --user=<gitlabuser>
-chezmoi secret keyring set --service=gitlab --user=<gitlabuser>
+glab auth login --hostname <gitlabhost>
 ```

@@ -4,9 +4,9 @@
 #   brew bundle check --file=~/.config/homebrew/Brewfile
 # Only top-level packages are listed (brew leaves), dependencies come along by themselves.
 #
-# Blocks: all machines / work / work mac / personal / personal mac
+# Blocks: all machines / managed / managed mac / personal / personal mac
 
-# --- All machines: tools that are fine on work machines too ---
+# --- All machines: tools that are fine on managed machines too ---
 brew "chezmoi"      # dotfiles manager, this repo
 brew "git"          # newer git than most distros ship
 brew "gh"           # GitHub CLI, also used as git credential helper
@@ -24,11 +24,11 @@ brew "fzf"          # fuzzy finder
 
 {{- if .managed }}
 
-# --- Work (all OS): only what the job needs ---
+# --- Managed (all OS): only what the job needs ---
 # (nothing yet)
 {{- if eq .chezmoi.os "darwin" }}
 
-# --- Work mac ---
+# --- Managed mac ---
 # (nothing yet)
 {{- end }}
 {{- else }}
