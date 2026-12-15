@@ -111,12 +111,6 @@ dotnet tool install --global microsoft.web.librarymanager.cli
 dotnet tool install --global nuke.globaltool
 ```
 
-### work machine
-
-```sh
-dotnet tool install --global placeholder-tool
-```
-
 ## security
 
 chezmoi secret keyring set --service=mirror --user=<gitlabuser>

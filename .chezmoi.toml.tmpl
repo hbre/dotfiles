@@ -16,13 +16,13 @@
 {{-   $companydomain = promptStringOnce . "companydomain" "Company domain (hosts are <prefix>.<domain>)" -}}
 {{- end -}}
 {{- if $managed -}}
-{{-   $gitlabprefix = promptStringOnce . "gitlabprefix" "GitLab host prefix" -}}
+{{-   $gitlabprefix = promptStringOnce . "gitlabprefix" "GitLab host prefix" "git" -}}
 {{- end -}}
 {{- if $mirror -}}
-{{-   $mirrorprefix = promptStringOnce . "mirrorprefix" "mirror host prefix" -}}
+{{-   $mirrorprefix = promptStringOnce . "mirrorprefix" "mirror host prefix" "mirror" -}}
 {{- end -}}
 {{- if $proxy -}}
-{{-   $proxyprefix = promptStringOnce . "proxyprefix" "Company proxy host prefix" -}}
+{{-   $proxyprefix = promptStringOnce . "proxyprefix" "Company proxy host prefix" "proxy-prefix" -}}
 {{-   $noproxy = promptStringOnce . "noproxy" "no_proxy domains (comma separated)" -}}
 {{- end -}}
 
