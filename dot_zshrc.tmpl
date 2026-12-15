@@ -9,6 +9,11 @@ elif [[ -x /usr/local/bin/brew ]]; then
   eval "$(/usr/local/bin/brew shellenv)"
 fi
 
+# Tool messages in English (git, gh, brew, ...). Only the language of messages changes.
+export LANGUAGE=en                 # gettext picks this before LC_MESSAGES
+export LC_MESSAGES=en_US.UTF-8
+export DOTNET_CLI_UI_LANGUAGE=en
+
 # History
 HISTFILE="${HOME}/.zsh_history"
 HISTSIZE=50000
