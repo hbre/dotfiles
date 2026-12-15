@@ -14,6 +14,11 @@ export LANGUAGE=en                 # gettext picks this before LC_MESSAGES
 export LC_MESSAGES=en_US.UTF-8
 export DOTNET_CLI_UI_LANGUAGE=en
 
+# PATH: personal bin and cargo (only entries that exist are useful, missing ones are harmless)
+export PATH="$HOME/bin:$HOME/.cargo/bin:$PATH"
+export COLORTERM=truecolor
+export HOMEBREW_API_AUTO_UPDATE_SECS=3600
+
 # History
 HISTFILE="${HOME}/.zsh_history"
 HISTSIZE=50000
@@ -25,6 +30,7 @@ setopt AUTO_CD INTERACTIVE_COMMENTS
 bindkey -e
 
 # Completion: case-insensitive, menu selection, cached dump file
+[[ -d $HOME/.docker/completions ]] && fpath=("$HOME/.docker/completions" $fpath)
 autoload -Uz compinit
 compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump"
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
@@ -91,12 +97,28 @@ PROMPT='%F{39}%B%~%b%f${vcs_info_msg_0_}
 # Right side: exit status if the last command failed, its duration if it took >= 1s
 RPROMPT='%(?..%F{203}✘ %?%f )%F{244}${_last_duration}%f'
 
+# Ruby versions (Homebrew chruby), only if installed
+if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
+  source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
+  source /opt/homebrew/opt/chruby/share/chruby/auto.sh
+fi
+
+# direnv: per-directory environments, only if installed
+command -v direnv >/dev/null && eval "$(direnv hook zsh)"
+
+# Kiro terminal shell integration, only inside Kiro
+if [[ "$TERM_PROGRAM" == "kiro" ]] && command -v kiro >/dev/null; then
+  . "$(kiro --locate-shell-integration-path zsh)"
+fi
+
 alias sudo="sudo "
+
+# Tailscale CLI on macOS, only if the app is installed
+[[ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 
 # machine-specific configuration
 {{- if eq .chezmoi.hostname "host-placeholder" }}
 
-alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
 {{- end }}
