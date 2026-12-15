@@ -48,7 +48,9 @@
 	autocrlf = {{ if eq .chezmoi.os "windows" }}true{{ else }}input{{ end }}
 
 {{- if .proxy }}
-[http]
+[http "https://github.com"]
+    proxy = {{ .proxy }}
+[http "https://gitlab.com"]
     proxy = {{ .proxy }}
 {{- end }}
 
