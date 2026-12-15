@@ -1,0 +1,109 @@
+# Homebrew packages, rendered per machine. Install or update with:
+#   brew bundle --file=~/.config/homebrew/Brewfile
+# Check what is missing without installing:
+#   brew bundle check --file=~/.config/homebrew/Brewfile
+# Only top-level packages are listed (brew leaves), dependencies come along by themselves.
+#
+# Blocks: all machines / work / work mac / personal / personal mac
+
+# --- All machines: tools that are fine on work machines too ---
+brew "chezmoi"      # dotfiles manager, this repo
+brew "git"          # newer git than most distros ship
+brew "gh"           # GitHub CLI, also used as git credential helper
+brew "glab"         # GitLab CLI, used as git credential helper for gitlab.com
+brew "ripgrep"      # fast grep, used by many editors and tools
+brew "sevenzip"
+
+# Shell and tools
+brew "git-absorb"   # automatic git commit --fixup
+brew "git-filter-repo"
+brew "fzf"          # fuzzy finder
+
+
+
+
+{{- if .managed }}
+
+# --- Work (all OS): only what the job needs ---
+# (nothing yet)
+{{- if eq .chezmoi.os "darwin" }}
+
+# --- Work mac ---
+# (nothing yet)
+{{- end }}
+{{- else }}
+
+# Shell and tools
+brew "direnv"       # per-directory environments, hooked in dot_zshrc.tmpl
+brew "watch"
+brew "wget"
+brew "ncdu"
+brew "pwgen"
+brew "lftp"
+
+# Development
+brew "act"          # run GitHub Actions locally
+brew "actionlint"
+brew "automake"
+brew "cmake"
+brew "docker"
+brew "docker-compose"
+brew "go"
+brew "hk"           # git hooks and linting
+brew "node"
+brew "taplo"        # TOML toolkit
+brew "trivy"        # vulnerability scanner
+brew "uv"           # Python package installer
+brew "chruby"       # Ruby versions, sourced in dot_zshrc.tmpl
+brew "ruby-install"
+
+# Media and backup
+brew "epubcheck"
+brew "ffmpeg"
+brew "imagemagick"
+brew "libsndfile"
+brew "libyaml"
+brew "planetiler"
+brew "portaudio"
+brew "yt-dlp"
+brew "restic"
+brew "redu"         # ncdu for restic
+
+brew "syncthing", restart_service: :changed
+brew "wireguard-tools"
+
+# --- Personal (all OS) ---
+tap "garethgeorge/backrest-tap"
+brew "garethgeorge/backrest-tap/backrest"   # web UI for restic
+
+{{- if eq .chezmoi.os "darwin" }}
+
+# --- Personal mac: apps and fonts ---
+cask "1password-cli"
+cask "beyond-compare"
+cask "calibre"
+cask "claude-code"
+cask "copilot-cli"
+cask "cyberduck"
+cask "dotnet-sdk"
+cask "elgato-stream-deck"
+cask "etcher"
+cask "font-fira-code-nerd-font"   # Nerd Font for the prompt glyphs
+cask "font-meslo-lg-nerd-font"    # Nerd Font for the prompt glyphs
+cask "fork"
+cask "google-chrome"
+cask "grandperspective"
+cask "jabra-direct"
+cask "jetbrains-gateway"
+cask "kiro"
+cask "logi-options+"
+cask "obsidian"
+cask "openmtp"
+cask "orcaslicer"
+cask "rectangle"
+cask "signal"
+cask "tor-browser"
+cask "visual-studio-code"
+cask "vlc"
+{{- end }}
+{{- end }}

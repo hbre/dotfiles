@@ -6,12 +6,15 @@ Documents/PowerShell/Modules
 .vscode/settings.json
 .vscode/extensions.json
 dotnet-tools.json
-Brewfile
 
 {{- if ne .chezmoi.os "windows" }}
 # Windows-only config, do not create on Linux/macOS
 AppData
 Documents
+{{- end }}
+
+{{- if eq .chezmoi.os "windows" }}
+.config/homebrew
 {{- end }}
 
 {{- if eq .chezmoi.os "windows" }}
