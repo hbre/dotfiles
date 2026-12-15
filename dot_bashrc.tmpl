@@ -1,0 +1,240 @@
+# Shell setup for every host, servers included. Plain bash, no framework.
+# Gegenstück zu dot_zshrc.tmpl. Dev-machine extras (fzf, direnv, chruby, kiro, ...) come from ~/.config/bash/workstation.bash.
+
+# Nur interaktive Shells (scp, rsync, ssh <cmd> lesen die Datei sonst mit)
+case $- in *i*) ;; *) return ;; esac
+
+# Homebrew (Linuxbrew, macOS): only if installed, puts gh, chezmoi, ... on PATH
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+elif [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+# Tool messages in English (git, gh, brew, ...). Only the language of messages changes.
+export LANGUAGE=en                 # gettext picks this before LC_MESSAGES
+export LC_MESSAGES=en_US.UTF-8
+export DOTNET_CLI_UI_LANGUAGE=en
+
+# PATH: personal bin and cargo (only entries that exist are useful, missing ones are harmless)
+export PATH="$HOME/bin:$HOME/.cargo/bin:$PATH"
+export COLORTERM=truecolor
+export HOMEBREW_API_AUTO_UPDATE_SECS=3600
+
+# History
+HISTFILE="${HOME}/.bash_history"
+HISTSIZE=50000
+HISTFILESIZE=50000
+HISTCONTROL=erasedups              # zsh HIST_IGNORE_ALL_DUPS: older duplicates are removed
+shopt -s histappend                # append instead of overwrite (APPEND_HISTORY)
+
+# Shell behaviour
+shopt -s autocd                    # AUTO_CD (bash 4+)
+alias sudo="sudo "
+
+# --- Completion: bash-completion from the package manager, no other plugin ---
+if ! declare -F _init_completion >/dev/null 2>&1 && ! shopt -oq posix; then
+  for _f in /usr/share/bash-completion/bash_completion \
+            /etc/bash_completion \
+            "${HOMEBREW_PREFIX:-/nonexistent}/etc/profile.d/bash_completion.sh" \
+            /opt/homebrew/etc/profile.d/bash_completion.sh; do
+    if [[ -r $_f ]]; then
+      source "$_f"
+      break
+    fi
+  done
+  unset _f
+fi
+
+# Completion scripts of installed tools are generated once into a cache dir (refreshed when the
+# binary is newer), so gh, glab, chezmoi, uv, rg complete without any plugin.
+_bcomp_dir="${XDG_CACHE_HOME:-$HOME/.cache}/bash/completions"
+[[ -d $_bcomp_dir ]] || mkdir -p "$_bcomp_dir"
+
+# _gen_completion <command> <generator command...>
+_gen_completion() {
+  local name=$1; shift
+  local bin file="$_bcomp_dir/$name.bash"
+  bin=$(command -v "$name") || return 0
+  if [[ ! -s $file || $bin -nt $file ]]; then
+    if "$@" > "$file.tmp" 2>/dev/null && [[ -s "$file.tmp" ]]; then
+      mv -f "$file.tmp" "$file"
+    else
+      rm -f "$file.tmp"
+    fi
+  fi
+}
+_gen_completion gh gh completion -s bash
+_gen_completion glab glab completion -s bash
+_gen_completion chezmoi chezmoi completion bash
+_gen_completion uv uv generate-shell-completion bash
+_gen_completion rg rg --generate complete-bash
+
+for _f in "$_bcomp_dir"/*.bash; do
+  [[ -r $_f ]] && source "$_f"
+done
+unset _f
+
+# dotnet has no bash script, it completes through "dotnet complete"
+if command -v dotnet >/dev/null 2>&1; then
+  _dotnet_bash_complete() {
+    local word=${COMP_WORDS[COMP_CWORD]} completions
+    completions=$(dotnet complete --position "${COMP_POINT}" "${COMP_LINE}" 2>/dev/null)
+    COMPREPLY=( $(compgen -W "$completions" -- "$word") )
+  }
+  complete -f -F _dotnet_bash_complete dotnet
+fi
+
+# Readline: matching case-insensitive, - and _ interchangeable, menu on Tab, grouped stats
+bind 'set completion-ignore-case on'   # m:{a-zA-Z}={A-Za-z}
+bind 'set completion-map-case on'      # foo-bar matches foo_bar
+bind 'set show-all-if-ambiguous on'
+bind 'set mark-symlinked-directories on'
+bind 'set visible-stats on'
+bind 'set colored-stats on'
+bind 'set colored-completion-prefix on'
+bind 'set page-completions off'
+bind '"\t": menu-complete'            # menu select: Tab cycles through the matches
+bind '"\e[Z": menu-complete-backward' # Shift-Tab goes back in the menu
+
+# Keys: Up/Down search the history for the text before the cursor
+bind '"\e[A": history-search-backward'
+bind '"\eOA": history-search-backward'
+bind '"\e[B": history-search-forward'
+bind '"\eOB": history-search-forward'
+
+# LS_COLORS: used by readline for colored completion lists (macOS has none)
+export LS_COLORS="${LS_COLORS:-di=1;36:ln=35:ex=32}"
+
+# --- Prompt ---
+# \001 and \002 mark colour codes as zero-width for readline (bash equivalent of %F{..} / %f)
+_col() { printf '\001\033[38;5;%sm\002' "$1"; }
+_rst=$'\001\033[0m\002'
+_bold=$'\001\033[1m\002'
+_git_icon=$''                    # branch glyph, needs a Nerd Font
+
+# Branch, staged (+), unstaged (!), untracked (?), stash (≡n), ahead (⇡n), behind (⇣n), action
+# One git status call; porcelain v2 gives branch, ahead/behind, and per-file XY status.
+_git_prompt() {
+  local st line xy branch="" ab="" ahead=0 behind=0 stash=0 action="" gitdir marks=""
+  local n_staged=0 n_unstaged=0 n_untracked=0
+  st=$(git status --porcelain=v2 --branch 2>/dev/null) || return 0
+  while IFS= read -r line; do
+    case $line in
+      "# branch.head "*) branch=${line#"# branch.head "} ;;
+      "# branch.ab "*)
+        ab=${line#"# branch.ab "}
+        ahead=${ab%% *}; ahead=${ahead#+}
+        behind=${ab##* }; behind=${behind#-}
+        ;;
+      [12]" "*)
+        xy=${line:2:2}
+        [[ ${xy:0:1} != . ]] && n_staged=$((n_staged + 1))
+        [[ ${xy:1:1} != . ]] && n_unstaged=$((n_unstaged + 1))
+        ;;
+      "u "*) n_unstaged=$((n_unstaged + 1)) ;;
+      "? "*) n_untracked=$((n_untracked + 1)) ;;
+    esac
+  done <<< "$st"
+
+  gitdir=$(git rev-parse --git-dir 2>/dev/null)
+  if   [[ -d $gitdir/rebase-merge || -d $gitdir/rebase-apply ]]; then action=rebase
+  elif [[ -f $gitdir/MERGE_HEAD ]];       then action=merge
+  elif [[ -f $gitdir/CHERRY_PICK_HEAD ]]; then action=cherry-pick
+  elif [[ -f $gitdir/REVERT_HEAD ]];      then action=revert
+  elif [[ -f $gitdir/BISECT_LOG ]];       then action=bisect
+  fi
+
+  stash=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null)
+  stash=${stash:-0}
+
+  (( n_staged ))    && marks+="$(_col 114)+${_rst}"
+  (( n_unstaged ))  && marks+="$(_col 203)!${_rst}"
+  (( n_untracked )) && marks+="$(_col 209)?${_rst}"
+  (( stash > 0 ))   && marks+=" $(_col 180)≡${stash}${_rst}"
+  (( ahead > 0 ))   && marks+=" $(_col 80)⇡${ahead}${_rst}"
+  (( behind > 0 ))  && marks+=" $(_col 80)⇣${behind}${_rst}"
+  printf ' %s%s %s%s' "$(_col 141)" "$_git_icon" "$branch" "$_rst"
+  [[ -n $action ]] && printf ' %s(%s)%s' "$(_col 203)" "$action" "$_rst"
+  printf ' %s' "$marks"
+}
+
+# "1h2m", "3m4s", "5s" for the duration of the last command (seconds as integer)
+_fmt_duration() {
+  local s=$1
+  if (( s >= 3600 )); then
+    printf '%dh%dm' $((s / 3600)) $(((s % 3600) / 60))
+  elif (( s >= 60 )); then
+    printf '%dm%ds' $((s / 60)) $((s % 60))
+  else
+    printf '%ds' "$s"
+  fi
+}
+
+# Start time in microseconds (EPOCHREALTIME without the dot), set before each command
+_cmd_start=""
+_prompt_preexec() {
+  _in_prompt_command && return
+  [[ -z $_cmd_start ]] && _cmd_start=${EPOCHREALTIME/./}
+}
+
+# True if the command about to run is one of our PROMPT_COMMAND entries (no timing for those)
+_in_prompt_command() {
+  local IFS=';' p
+  for p in $PROMPT_COMMAND; do
+    p=${p#"${p%%[![:space:]]*}"}
+    p=${p%"${p##*[![:space:]]}"}
+    [[ $p == "$BASH_COMMAND" ]] && return 0
+  done
+  return 1
+}
+trap '_prompt_preexec' DEBUG
+
+_prompt_precmd() {
+  local last=$?                       # must stay the first line: exit status of the last command
+  local u=${USER,,} ident="" venv="" dur="" jobs_n="" now="" status_part="" prompt_col=76
+  history -a; history -n              # SHARE_HISTORY: write now, read what other shells wrote
+
+  # Identity, orange: the hostname only over SSH, the username only if it is not the default one.
+  # Default user: starts with "henning", does not end in a digit, at least 5 characters.
+  local parts=""
+  if ! [[ $u == henning* && $u != *[0-9] && ${#u} -ge 5 ]]; then parts=$USER; fi
+  if [[ -n ${SSH_CONNECTION:-} ]]; then parts+="${parts:+@}${HOSTNAME%%.*}"; fi
+  [[ -n $parts ]] && ident="$(_col 214)${parts}${_rst} "
+
+  # Active Python venv, shown as (name)
+  [[ -n ${VIRTUAL_ENV:-} ]] && venv="$(_col 179)(${VIRTUAL_ENV##*/})${_rst} "
+
+  # Duration of the last command, only from 1 s on
+  if [[ -n $_cmd_start ]]; then
+    local secs=$(( (${EPOCHREALTIME/./} - _cmd_start) / 1000000 ))
+    (( secs >= 1 )) && dur=$(_fmt_duration "$secs")
+    _cmd_start=""
+  fi
+
+  (( last != 0 )) && status_part+="$(_col 203)✘ ${last}${_rst} "
+  jobs_n=$(jobs -p | grep -c .)
+  (( ${jobs_n:-0} > 0 )) && status_part+="$(_col 80)✦${jobs_n}${_rst} "
+  [[ -n $dur ]] && status_part+="$(_col 244)${dur}${_rst} "
+  printf -v now '%(%H:%M)T' -1
+  status_part+="$(_col 244)${now}${_rst}"
+
+  (( last == 0 )) || prompt_col=203
+
+  # Line 1: identity, venv, directory, git info, then exit status, jobs, duration, time.
+  # Line 2: prompt character, green or red by exit status. (bash has no right prompt like RPROMPT.)
+  PS1="${ident}${venv}$(_col 39)${_bold}\w${_rst}$(_git_prompt) ${status_part}\n$(_col "$prompt_col")❯${_rst} "
+
+  printf '\033]0;%s\a' "${PWD/#"$HOME"/"~"}"   # terminal tab title: current directory
+}
+
+# Keep an already set PROMPT_COMMAND (VTE terminals, chruby, ...), our hook runs first
+PROMPT_COMMAND="_prompt_precmd${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+
+# --- Workstation and server extras ---
+# Dev-machine extras (fzf, direnv, chruby, kiro, ...), only on workstations
+_bws="${XDG_CONFIG_HOME:-$HOME/.config}/bash/workstation.bash"
+[[ -r $_bws ]] && source "$_bws"
+unset _bws

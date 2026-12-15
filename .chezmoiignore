@@ -16,15 +16,19 @@ Documents
 
 {{- if not .workstation }}
 .config/zsh/workstation.zsh
+.config/bash/workstation.bash
 {{- end }}
 
 {{- if eq .chezmoi.os "windows" }}
 .config/homebrew
 .config/zsh
+.config/bash
 {{- end }}
 
 {{- if eq .chezmoi.os "windows" }}
 .zshrc
+.bashrc
+.bash_profile
 {{- end }}
 
 {{- if or .managed (eq .chezmoi.os "windows") }}

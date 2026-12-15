@@ -1,0 +1,31 @@
+# Workstation and dev machines only: fzf, direnv, chruby, kiro, host extras (the prompt is in the base file).
+# Sourced from ~/.bashrc when it exists. Not applied on servers (see .chezmoiignore).
+
+# fzf (only if installed): Ctrl-R fuzzy history, Ctrl-T files, Alt-C directories
+command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
+
+# Ruby versions (Homebrew chruby), only if installed
+if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
+  source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
+  source /opt/homebrew/opt/chruby/share/chruby/auto.sh
+fi
+
+# docker-compose typed by habit: run the compose plugin (docker compose) instead
+command -v docker >/dev/null 2>&1 && alias docker-compose="docker compose"
+
+# direnv: per-directory environments, only if installed
+command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)"
+
+# Kiro terminal shell integration, only inside Kiro
+if [[ "$TERM_PROGRAM" == "kiro" ]] && command -v kiro >/dev/null 2>&1; then
+  . "$(kiro --locate-shell-integration-path bash)"
+fi
+
+# Tailscale CLI on macOS, only if the app is installed
+[[ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+
+# machine-specific configuration
+{{- if hasPrefix "host-placeholder" (lower .chezmoi.hostname) }}
+
+test -e "${HOME}/.iterm2_shell_integration.bash" && source "${HOME}/.iterm2_shell_integration.bash"
+{{- end }}
