@@ -31,7 +31,7 @@ HISTCONTROL=erasedups              # zsh HIST_IGNORE_ALL_DUPS: older duplicates 
 shopt -s histappend                # append instead of overwrite (APPEND_HISTORY)
 
 # Shell behaviour
-shopt -s autocd                    # AUTO_CD (bash 4+)
+shopt -s autocd 2>/dev/null        # AUTO_CD (bash 4+)
 alias sudo="sudo "
 
 # --- Completion: bash-completion from the package manager, no other plugin ---
@@ -113,17 +113,19 @@ export LS_COLORS="${LS_COLORS:-di=1;36:ln=35:ex=32}"
 _col() { printf '\001\033[38;5;%sm\002' "$1"; }
 _rst=$'\001\033[0m\002'
 _bold=$'\001\033[1m\002'
-_git_icon=$''                    # branch glyph, needs a Nerd Font
 
-# Branch, staged (+), unstaged (!), untracked (?), stash (≡n), ahead (⇡n), behind (⇣n), action
-# One git status call; porcelain v2 gives branch, ahead/behind, and per-file XY status.
+# (branch) ✅ when clean, ✏️ when dirty, then counts: +staged !unstaged ?untracked ≡stash ⇡ahead ⇣behind
+# Sets _git_info (part of PS1) and _git_branch. PS1 only refers to ${_git_branch}: bash runs $(...)
+# found in PS1 itself, and branch names may contain it. The value of a variable is not expanded again.
 _git_prompt() {
-  local st line xy branch="" ab="" ahead=0 behind=0 stash=0 action="" gitdir marks=""
+  local st line xy oid="" ab="" ahead=0 behind=0 stash=0 action="" gitdir state marks=""
   local n_staged=0 n_unstaged=0 n_untracked=0
+  _git_info="" _git_branch=""
   st=$(git status --porcelain=v2 --branch 2>/dev/null) || return 0
   while IFS= read -r line; do
     case $line in
-      "# branch.head "*) branch=${line#"# branch.head "} ;;
+      "# branch.oid "*) oid=${line#"# branch.oid "} ;;
+      "# branch.head "*) _git_branch=${line#"# branch.head "} ;;
       "# branch.ab "*)
         ab=${line#"# branch.ab "}
         ahead=${ab%% *}; ahead=${ahead#+}
@@ -138,6 +140,7 @@ _git_prompt() {
       "? "*) n_untracked=$((n_untracked + 1)) ;;
     esac
   done <<< "$st"
+  [[ $_git_branch == "(detached)" ]] && _git_branch=${oid:0:7}
 
   gitdir=$(git rev-parse --git-dir 2>/dev/null)
   if   [[ -d $gitdir/rebase-merge || -d $gitdir/rebase-apply ]]; then action=rebase
@@ -150,15 +153,17 @@ _git_prompt() {
   stash=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null)
   stash=${stash:-0}
 
-  (( n_staged ))    && marks+="$(_col 114)+${_rst}"
-  (( n_unstaged ))  && marks+="$(_col 203)!${_rst}"
-  (( n_untracked )) && marks+="$(_col 209)?${_rst}"
+  if (( n_staged + n_unstaged + n_untracked )); then state="✏️ "; else state="✅"; fi
+  (( n_staged ))    && marks+=" $(_col 114)+${n_staged}${_rst}"
+  (( n_unstaged ))  && marks+=" $(_col 203)!${n_unstaged}${_rst}"
+  (( n_untracked )) && marks+=" $(_col 209)?${n_untracked}${_rst}"
   (( stash > 0 ))   && marks+=" $(_col 180)≡${stash}${_rst}"
   (( ahead > 0 ))   && marks+=" $(_col 80)⇡${ahead}${_rst}"
   (( behind > 0 ))  && marks+=" $(_col 80)⇣${behind}${_rst}"
-  printf ' %s%s %s%s' "$(_col 141)" "$_git_icon" "$branch" "$_rst"
-  [[ -n $action ]] && printf ' %s(%s)%s' "$(_col 203)" "$action" "$_rst"
-  printf ' %s' "$marks"
+
+  _git_info=" $(_col 111)${_bold}(${_rst}$(_col 213)${_bold}"'${_git_branch}'"${_rst}"
+  [[ -n $action ]] && _git_info+="$(_col 203)|${action}${_rst}"
+  _git_info+="$(_col 111)${_bold})${_rst} ${state}${marks}"
 }
 
 # "1h2m", "3m4s", "5s" for the duration of the last command (seconds as integer)
@@ -194,18 +199,18 @@ trap '_prompt_preexec' DEBUG
 
 _prompt_precmd() {
   local last=$?                       # must stay the first line: exit status of the last command
-  local u=${USER,,} ident="" venv="" dur="" jobs_n="" now="" status_part="" prompt_col=76
+  local ident="" venv="" dur="" jobs_n="" status_part="" prompt_col=76
   history -a; history -n              # SHARE_HISTORY: write now, read what other shells wrote
 
   # Identity, orange: the hostname only over SSH, the username only if it is not the default one.
   # Default user: starts with "henning", does not end in a digit, at least 5 characters.
   local parts=""
-  if ! [[ $u == henning* && $u != *[0-9] && ${#u} -ge 5 ]]; then parts=$USER; fi
+  if ! [[ $USER == [Hh]enning* && $USER != *[0-9] ]]; then parts=$USER; fi
   if [[ -n ${SSH_CONNECTION:-} ]]; then parts+="${parts:+@}${HOSTNAME%%.*}"; fi
   [[ -n $parts ]] && ident="$(_col 214)${parts}${_rst} "
 
   # Active Python venv, shown as (name)
-  [[ -n ${VIRTUAL_ENV:-} ]] && venv="$(_col 179)(${VIRTUAL_ENV##*/})${_rst} "
+  [[ -n ${VIRTUAL_ENV:-} ]] && { _venv_name=${VIRTUAL_ENV##*/}; venv="$(_col 179)("'${_venv_name}'")${_rst} "; }
 
   # Duration of the last command, only from 1 s on
   if [[ -n $_cmd_start ]]; then
@@ -218,14 +223,14 @@ _prompt_precmd() {
   jobs_n=$(jobs -p | grep -c .)
   (( ${jobs_n:-0} > 0 )) && status_part+="$(_col 80)✦${jobs_n}${_rst} "
   [[ -n $dur ]] && status_part+="$(_col 244)${dur}${_rst} "
-  printf -v now '%(%H:%M)T' -1
-  status_part+="$(_col 244)${now}${_rst}"
+  status_part+="$(_col 244)\A${_rst}"      # \A: HH:MM
 
   (( last == 0 )) || prompt_col=203
 
-  # Line 1: identity, venv, directory, git info, then exit status, jobs, duration, time.
-  # Line 2: prompt character, green or red by exit status. (bash has no right prompt like RPROMPT.)
-  PS1="${ident}${venv}$(_col 39)${_bold}\w${_rst}$(_git_prompt) ${status_part}\n$(_col "$prompt_col")❯${_rst} "
+  # Line 1: arrow, identity, venv, directory, git info, then exit status, jobs, duration, time.
+  # Line 2: prompt character. Arrow and character are green or red by exit status.
+  _git_prompt
+  PS1="$(_col "$prompt_col")${_bold}➜${_rst}  ${ident}${venv}$(_col 111)${_bold}\w${_rst}${_git_info}  ${status_part}\n$(_col "$prompt_col")❯${_rst} "
 
   printf '\033]0;%s\a' "${PWD/#"$HOME"/"~"}"   # terminal tab title: current directory
 }
