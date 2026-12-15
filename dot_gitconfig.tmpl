@@ -8,6 +8,13 @@
 [user]
 	name = Henning Bredenkötter
 	email = {{ .email | quote }}
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
 [color]
 	branch = auto
 	diff = auto
@@ -31,6 +38,10 @@
 	excludesfile = /Users/henning/.gitexcludes
 {{- end }}
 
+[core]
+	# Windows: CRLF in checkout, LF in repo. Unix: keep LF, only normalize on commit.
+	autocrlf = {{ if eq .chezmoi.os "windows" }}true{{ else }}input{{ end }}
+
 {{- if .proxy }}
 [http "https://github.com"]
     proxy = http://127.0.0.1:3128
@@ -40,9 +51,6 @@
 [credential "https://gitlab.example.com"]
     provider = generic	
 {{- end }}
-
-[core]
-	autocrlf = true
 
 [commit]
 	verbose = true
@@ -100,7 +108,7 @@
 	bclean = "!f() { DEFAULT=$(git default); git branch --merged ${1-$DEFAULT} | grep -v " ${1-$DEFAULT}$" | grep -v " master" | grep -v " main" | grep -v " develop" | grep -v "abnahme" | xargs git branch -d; }; f"
 	bdone = "!f() { DEFAULT=$(git default); git checkout ${1-$DEFAULT} && git up && git bclean ${1-$DEFAULT}; }; f"
 
-; up = !git pull --rebase --prune $@ && git submodule update --init --recursive
+	up = !git pull --rebase --prune $@ && git submodule update --init --recursive
 
 	branches = branch -a
 

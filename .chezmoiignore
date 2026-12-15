@@ -5,6 +5,13 @@ Documents/PowerShell/Modules
 .pre-commit-config.yaml
 .vscode/settings.json
 .vscode/extensions.json
+dotnet-tools.json
+
+{{- if ne .chezmoi.os "windows" }}
+# Windows-only config, do not create on Linux/macOS
+AppData
+Documents
+{{- end }}
 
 {{- if eq .chezmoi.os "windows" }}
 .zshrc
