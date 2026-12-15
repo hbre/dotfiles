@@ -33,12 +33,8 @@
 	changed = green
 	untracked = cyan
 
-{{- if eq .chezmoi.hostname "host-placeholder" }}
 [core]
-	excludesfile = /Users/henning/.gitexcludes
-{{- end }}
-
-[core]
+	excludesfile = ~/.gitignore_global
 	# Windows: CRLF in checkout, LF in repo. Unix: keep LF, only normalize on commit.
 	autocrlf = {{ if eq .chezmoi.os "windows" }}true{{ else }}input{{ end }}
 

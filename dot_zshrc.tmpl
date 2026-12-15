@@ -45,6 +45,8 @@ setopt PROMPT_SUBST
 typeset -g _git_icon=$''   # branch glyph, needs a Nerd Font
 typeset -g _last_duration=""
 typeset -g _cmd_start=""
+typeset -g _default_user="{{ .chezmoi.username }}"
+typeset -g _identity=""
 
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git*' check-for-changes true
@@ -77,7 +79,19 @@ _fmt_duration() {
 
 _prompt_preexec() { _cmd_start=$EPOCHREALTIME }
 
+# Identity in the prompt: user@host over SSH, user alone if it is not the default user (e.g. root)
+_prompt_identity() {
+  if [[ -n $SSH_CONNECTION ]]; then
+    _identity="%F{214}%n@%m%f "
+  elif [[ $USER != $_default_user ]]; then
+    _identity="%F{214}%n%f "
+  else
+    _identity=""
+  fi
+}
+
 _prompt_precmd() {
+  _prompt_identity
   _last_duration=""
   if [[ -n $_cmd_start ]]; then
     local elapsed=$(( EPOCHREALTIME - _cmd_start ))
@@ -92,7 +106,7 @@ add-zsh-hook preexec _prompt_preexec
 add-zsh-hook precmd _prompt_precmd
 
 # Line 1: directory and git info. Line 2: prompt character, green or red by exit status
-PROMPT='%F{39}%B%~%b%f${vcs_info_msg_0_}
+PROMPT='${_identity}%F{39}%B%~%b%f${vcs_info_msg_0_}
 %(?.%F{76}.%F{203})❯%f '
 # Right side: exit status if the last command failed, its duration if it took >= 1s
 RPROMPT='%(?..%F{203}✘ %?%f )%F{244}${_last_duration}%f'
@@ -117,7 +131,7 @@ alias sudo="sudo "
 [[ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]] && alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 
 # machine-specific configuration
-{{- if eq .chezmoi.hostname "host-placeholder" }}
+{{- if hasPrefix "host-placeholder" .chezmoi.hostname }}
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
