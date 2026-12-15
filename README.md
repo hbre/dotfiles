@@ -1,26 +1,60 @@
 # Install Software
 
-## Überall
+Dotfiles und Setup für Linux, macOS und Windows, verwaltet mit [chezmoi](https://chezmoi.io).
 
-### chezmoi.io
+- **Windows:** siehe [windows.install.md](windows.install.md) (winget, scoop, Proxy, PowerShell, pre-commit).
 
-dotfiles Manager. Beim ersten `chezmoi init` wird gefragt, ob es ein Work-Rechner ist (`work`); davon hängen Brewfile, Git-Config und Proxy ab.
-Auf Work-Rechnern fragt `chezmoi init` zusätzlich nach der Firmen-Domain und nur noch den Host-Präfixen (GitLab, mirror, Proxy) und den `no_proxy`-Domains. Die Werte stehen nur lokal in `~/.config/chezmoi/chezmoi.toml`, nicht im Repo. Nach Änderungen an `.chezmoi.toml.tmpl` einmal `chezmoi init` wiederholen.
+## Neuer Rechner (Linux und macOS)
 
 ```bash
-chezmoi init https://github.com/hbre/dotfiles.git
-chezmoi cd
-git config user.email "hbre@users.noreply.github.com"
-git config user.name "hbre"
+git clone https://github.com/hbre/dotfiles.git ~/repos/dotfiles
+mkdir -p ~/.local/share && ln -s ~/repos/dotfiles ~/.local/share/chezmoi
+chezmoi init
+chezmoi diff
+chezmoi apply
+```
+
+Der Symlink sorgt dafür, dass `chezmoi` ohne `--source` das Repo unter `~/repos/dotfiles` nutzt. Er muss vor `chezmoi init` existieren, sonst legt chezmoi am Standardpfad ein leeres Repo an.
+Ohne Symlink geht es auch mit `sourceDir = "/home/<user>/repos/dotfiles"` in `~/.config/chezmoi/chezmoi.toml`.
+
+Danach reicht `chezmoi update`, um Änderungen aus dem Repo zu holen und anzuwenden.
+
+## chezmoi-Fragen
+
+`chezmoi init` fragt beim ersten Lauf ab (nach Änderungen an `.chezmoi.toml.tmpl` einmal erneut `chezmoi init`):
+
+- `workstation`: Workstation oder Dev-Rechner mit vollem Setup (fzf, direnv, Kiro, ...). Nein heißt Server: nur Basis-Zsh mit Prompt.
+- `work`: Work-Rechner. Davon hängen Brewfile, Git-Config und Proxy ab.
+- Auf Work-Rechnern zusätzlich Firmen-Domain und Host-Präfixe (GitLab, mirror, Proxy) und die `no_proxy`-Domains.
+- E-Mail, GitLab-Benutzername, mirror ja/nein, Proxy ja/nein.
+
+Die Werte stehen nur lokal in `~/.config/chezmoi/chezmoi.toml`, nicht im Repo.
+
+Commits in diesem Repo bekommen die Identität aus dem Repo, bei Bedarf setzt du sie lokal:
+
+```bash
+git -C ~/repos/dotfiles config user.email "hbre@users.noreply.github.com"
+git -C ~/repos/dotfiles config user.name "hbre"
+```
+
+## Zsh
+
+Die Basis-Config (`dot_zshrc.tmpl`) läuft auf allen Rechnern, auch auf Servern. Sie enthält Completion, History, Prompt und Tastenbelegungen. Auf Workstations kommen Extras aus `dot_config/zsh/workstation.zsh.tmpl` dazu.
+
+Auf Servern installierst du Zsh und die beiden Plugins über den Paketmanager. Die Pfade findet die Config automatisch:
+
+```bash
+sudo apt install zsh zsh-autosuggestions zsh-syntax-highlighting    # Debian, Ubuntu, Mint
+sudo dnf install zsh zsh-autosuggestions zsh-syntax-highlighting    # Fedora
+sudo pacman -S zsh zsh-autosuggestions zsh-syntax-highlighting      # Arch
+chsh -s "$(command -v zsh)"
 ```
 
 ### Prompt
 
-Zsh und PowerShell nutzen einen Prompt ohne zusätzliche Tools (kein oh-my-posh, starship oder posh-git), so dass er auch auf Work-Rechnern ohne Installation läuft: [dot_zshrc.tmpl](dot_zshrc.tmpl) und [dot_config/powershell/prompt.ps1](dot_config/powershell/prompt.ps1). Für das Branch-Symbol wird eine Nerd Font im Terminal gebraucht.
+Zsh und PowerShell nutzen einen Prompt ohne zusätzliche Tools (kein oh-my-posh, starship oder posh-git): [dot_zshrc.tmpl](dot_zshrc.tmpl) und [dot_config/powershell/prompt.ps1](dot_config/powershell/prompt.ps1). Für das Branch-Symbol braucht das Terminal eine Nerd Font.
 
-## macOS / Linux
-
-### Homebrew
+## Homebrew (macOS und Linux)
 
 Das Brewfile wird von chezmoi nach `~/.config/homebrew/Brewfile` gerendert. Es enthält Blöcke für alle Rechner, Work, Work mac, privat und privat mac; auf Work-Rechnern kommen nur die dienstlich erlaubten Pakete.
 
@@ -29,68 +63,11 @@ brew bundle --file=~/.config/homebrew/Brewfile        # installieren
 brew bundle check --file=~/.config/homebrew/Brewfile  # nur prüfen
 ```
 
-### PowerShell (pwsh)
+## PowerShell (pwsh)
 
 Das Profil liegt in `~/.config/powershell/profile.ps1` und lädt den gemeinsamen Prompt.
 
-## Windows
-
-### winget
-
-```powershell
-winget install Git.Git
-winget install Google.Chrome
-winget install JetBrains.Gateway
-winget install TortoiseGit.TortoiseGit
-winget install DEVCOM.JetBrainsMonoNerdFont
-```
-
-### scoop.sh
-
-```powershell
-$env:HTTPS_PROXY="http://127.0.0.1:3128"
-$env:HTTP_PROXY="http://127.0.0.1:3128"
-
-[net.webrequest]::defaultwebproxy = new-object net.webproxy "http://127.0.0.1:3128"
-
-iex (new-object net.webclient).downloadstring('https://get.scoop.sh')
-refreshenv
-scoop config proxy 127.0.0.1:3128
-
-scoop install sudo ripgrep lessmsi gow dark chezmoi 7zip
-scoop bucket add extras
-```
-
-### PowerShell-Module
-
-Profil: `Documents/PowerShell/Microsoft.PowerShell_profile.ps1`, lädt ebenfalls den gemeinsamen Prompt aus `~/.config/powershell/prompt.ps1`.
-
-```powershell
-# if mirror
-Register-PSRepository -Name powershellgallery-api-v2-remote -SourceLocation https://<mirror-host>/api/nuget/powershellgallery-api-v2-remote -InstallationPolicy Trusted
-# endif mirror
-install-module PSReadLine -Force
-install-module PowerShellGet
-install-module Get-ChildItemColor
-```
-
-## pre-commit
-
-```powershell
-winget install OpenJS.NodeJS.LTS
-winget install Python.Python.3.10
-
-pip install --upgrade pip
-pip install pre-commit
-
-$env:HTTPS_PROXY="http://127.0.0.1:3128"
-$env:HTTP_PROXY="http://127.0.0.1:3128"
-
-pre-commit install
-pre-commit run -a
-```
-
-## INSTALL STUFF
+## dotnet-Tools
 
 ```sh
 dotnet tool install --global csharpier
@@ -101,7 +78,6 @@ dotnet tool install --global dotnet-typegen
 dotnet tool install --global dotnetcampus.updatealldotnettools
 dotnet tool install --global entityframeworkcore.generator
 dotnet tool install --global git-istage
-dotnet tool install --global git-istage
 dotnet tool install --global git-status-cli
 dotnet tool install --global gitversion.tool
 dotnet tool install --global jetbrains.dotcover.globaltool
@@ -111,7 +87,11 @@ dotnet tool install --global microsoft.web.librarymanager.cli
 dotnet tool install --global nuke.globaltool
 ```
 
-## security
+## Security
 
+Die Zugangsdaten für mirror und GitLab liegen im Keyring und nicht im Repo:
+
+```bash
 chezmoi secret keyring set --service=mirror --user=<gitlabuser>
 chezmoi secret keyring set --service=gitlab --user=<gitlabuser>
+```
