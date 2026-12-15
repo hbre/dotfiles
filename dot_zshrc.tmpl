@@ -111,6 +111,11 @@ PROMPT='${_identity}%F{39}%B%~%b%f${vcs_info_msg_0_}
 # Right side: exit status if the last command failed, its duration if it took >= 1s
 RPROMPT='%(?..%F{203}✘ %?%f )%F{244}${_last_duration}%f'
 
+# oh-my-posh replaces the built-in prompt above, only if installed (brew bundle)
+if command -v oh-my-posh >/dev/null; then
+  eval "$(oh-my-posh init zsh --config 'jandedobbeleer')"
+fi
+
 # Ruby versions (Homebrew chruby), only if installed
 if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
   source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
