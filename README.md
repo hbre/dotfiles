@@ -55,7 +55,7 @@ chsh -s "$(command -v zsh)"
 
 ### Prompt
 
-Zsh und PowerShell nutzen einen Prompt ohne zusätzliche Tools (kein oh-my-posh, starship oder posh-git): [dot_zshrc.tmpl](dot_zshrc.tmpl) und [dot_config/powershell/prompt.ps1](dot_config/powershell/prompt.ps1). Für das Branch-Symbol braucht das Terminal eine Nerd Font.
+Bash, Zsh und PowerShell nutzen denselben zweizeiligen Prompt mit farbigen Segmenten, ohne zusätzliche Tools (kein oh-my-posh, starship oder posh-git): [dot_bashrc.tmpl](dot_bashrc.tmpl), [dot_zshrc.tmpl](dot_zshrc.tmpl) und [dot_config/powershell/prompt.ps1](dot_config/powershell/prompt.ps1). Für die Pfeile und das Branch-Symbol braucht das Terminal eine Nerd Font.
 
 ## Homebrew (macOS und Linux)
 
