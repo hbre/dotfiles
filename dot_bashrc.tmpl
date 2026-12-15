@@ -112,13 +112,21 @@ export LS_COLORS="${LS_COLORS:-di=1;36:ln=35:ex=32}"
 # \001 and \002 mark colour codes as zero-width for readline (bash equivalent of %F{..} / %f)
 _col() { printf '\001\033[38;5;%sm\002' "$1"; }
 _rst=$'\001\033[0m\002'
-_bold=$'\001\033[1m\002'
+_sep=$'\ue0b0'                     # powerline arrow between segments, needs a Nerd Font
 
-# (branch) ✅ when clean, ✏️ when dirty, then counts: +staged !unstaged ?untracked ≡stash ⇡ahead ⇣behind
-# Sets _git_info (part of PS1) and _git_branch. PS1 only refers to ${_git_branch}: bash runs $(...)
+# _seg <background> <text>: appends a segment to _line. The text may change the foreground colour
+# with _col, but must not reset, or the background is lost.
+_seg() {
+  [[ -n $_seg_bg ]] && _line+=$'\001'"\033[38;5;${_seg_bg};48;5;$1m"$'\002'"$_sep"
+  _line+=$'\001'"\033[0;38;5;231;48;5;$1m"$'\002'" $2 "
+  _seg_bg=$1
+}
+
+# Git segment: branch, ✏️ when dirty, then counts: +staged !unstaged ?untracked ≡stash ⇡ahead ⇣behind
+# Sets _git_info (segment text) and _git_branch. PS1 only refers to ${_git_branch}: bash runs $(...)
 # found in PS1 itself, and branch names may contain it. The value of a variable is not expanded again.
 _git_prompt() {
-  local st line xy oid="" ab="" ahead=0 behind=0 stash=0 action="" gitdir state marks=""
+  local st line xy oid="" ab="" ahead=0 behind=0 stash=0 action="" gitdir marks=""
   local n_staged=0 n_unstaged=0 n_untracked=0
   _git_info="" _git_branch=""
   st=$(git status --porcelain=v2 --branch 2>/dev/null) || return 0
@@ -153,17 +161,17 @@ _git_prompt() {
   stash=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null)
   stash=${stash:-0}
 
-  if (( n_staged + n_unstaged + n_untracked )); then state="✏️ "; else state="✅"; fi
-  (( n_staged ))    && marks+=" $(_col 114)+${n_staged}${_rst}"
-  (( n_unstaged ))  && marks+=" $(_col 203)!${n_unstaged}${_rst}"
-  (( n_untracked )) && marks+=" $(_col 209)?${n_untracked}${_rst}"
-  (( stash > 0 ))   && marks+=" $(_col 180)≡${stash}${_rst}"
-  (( ahead > 0 ))   && marks+=" $(_col 80)⇡${ahead}${_rst}"
-  (( behind > 0 ))  && marks+=" $(_col 80)⇣${behind}${_rst}"
+  (( n_staged + n_unstaged + n_untracked )) && marks+=" ✏️ "
+  (( n_staged ))    && marks+=" $(_col 120)+${n_staged}"
+  (( n_unstaged ))  && marks+=" $(_col 217)!${n_unstaged}"
+  (( n_untracked )) && marks+=" $(_col 222)?${n_untracked}"
+  (( stash > 0 ))   && marks+=" $(_col 223)≡${stash}"
+  (( ahead > 0 ))   && marks+=" $(_col 159)⇡${ahead}"
+  (( behind > 0 ))  && marks+=" $(_col 159)⇣${behind}"
 
-  _git_info=" $(_col 111)${_bold}(${_rst}$(_col 213)${_bold}"'${_git_branch}'"${_rst}"
-  [[ -n $action ]] && _git_info+="$(_col 203)|${action}${_rst}"
-  _git_info+="$(_col 111)${_bold})${_rst} ${state}${marks}"
+  _git_info=$'\ue0a0'" "'${_git_branch}'
+  [[ -n $action ]] && _git_info+="|${action}"
+  _git_info+=$marks
 }
 
 # "1h2m", "3m4s", "5s" for the duration of the last command (seconds as integer)
@@ -199,38 +207,55 @@ trap '_prompt_preexec' DEBUG
 
 _prompt_precmd() {
   local last=$?                       # must stay the first line: exit status of the last command
-  local ident="" venv="" dur="" jobs_n="" status_part="" prompt_col=76
+  local parts="" os="🐧" secs=0 jobs_n=0 info="" prompt_col=76
   history -a; history -n              # SHARE_HISTORY: write now, read what other shells wrote
+  [[ $OSTYPE == darwin* ]] && os="🍎"
+  _line="" _seg_bg=""
+
+  # System and time (\A: HH:MM)
+  _seg 238 "$os \\A"
 
   # Identity, orange: the hostname only over SSH, the username only if it is not the default one.
-  # Default user: starts with "henning", does not end in a digit, at least 5 characters.
-  local parts=""
+  # Default user: starts with "henning" and does not end in a digit.
   if ! [[ $USER == [Hh]enning* && $USER != *[0-9] ]]; then parts=$USER; fi
   if [[ -n ${SSH_CONNECTION:-} ]]; then parts+="${parts:+@}${HOSTNAME%%.*}"; fi
-  [[ -n $parts ]] && ident="$(_col 214)${parts}${_rst} "
+  [[ -n $parts ]] && _seg 166 "$parts"
 
-  # Active Python venv, shown as (name)
-  [[ -n ${VIRTUAL_ENV:-} ]] && { _venv_name=${VIRTUAL_ENV##*/}; venv="$(_col 179)("'${_venv_name}'")${_rst} "; }
+  # Git, blue
+  _git_prompt
+  [[ -n $_git_info ]] && _seg 25 "$_git_info"
 
-  # Duration of the last command, only from 1 s on
-  if [[ -n $_cmd_start ]]; then
-    local secs=$(( (${EPOCHREALTIME/./} - _cmd_start) / 1000000 ))
-    (( secs >= 1 )) && dur=$(_fmt_duration "$secs")
-    _cmd_start=""
+  # Active Python venv. Names and paths go into PS1 only as variable references, see _git_prompt.
+  if [[ -n ${VIRTUAL_ENV:-} ]]; then
+    _venv_name=${VIRTUAL_ENV##*/}
+    _seg 29 '🐍 ${_venv_name}'
   fi
 
-  (( last != 0 )) && status_part+="$(_col 203)✘ ${last}${_rst} "
+  # Directory, 🏠 instead of the home path
+  _dir=$PWD
+  [[ $PWD == "$HOME" || $PWD == "$HOME"/* ]] && _dir="🏠 ${PWD#"$HOME"}"
+  _seg 31 '${_dir}'
+
+  # Background jobs and duration of the last command (from 1 s on), only if there is something
   jobs_n=$(jobs -p | grep -c .)
-  (( ${jobs_n:-0} > 0 )) && status_part+="$(_col 80)✦${jobs_n}${_rst} "
-  [[ -n $dur ]] && status_part+="$(_col 244)${dur}${_rst} "
-  status_part+="$(_col 244)\A${_rst}"      # \A: HH:MM
+  (( jobs_n > 0 )) && info="✦${jobs_n}"
+  if [[ -n $_cmd_start ]]; then
+    secs=$(( (${EPOCHREALTIME/./} - _cmd_start) / 1000000 ))
+    (( secs >= 1 )) && info+="${info:+ }$(_fmt_duration "$secs")"
+    _cmd_start=""
+  fi
+  [[ -n $info ]] && _seg 240 "$info"
 
-  (( last == 0 )) || prompt_col=203
+  # Exit status of the last command
+  if (( last == 0 )); then
+    _seg 34 "✅"
+  else
+    _seg 124 "❌ $last"
+    prompt_col=203
+  fi
 
-  # Line 1: arrow, identity, venv, directory, git info, then exit status, jobs, duration, time.
-  # Line 2: prompt character. Arrow and character are green or red by exit status.
-  _git_prompt
-  PS1="$(_col "$prompt_col")${_bold}➜${_rst}  ${ident}${venv}$(_col 111)${_bold}\w${_rst}${_git_info}  ${status_part}\n$(_col "$prompt_col")❯${_rst} "
+  # Line 1: the segments, closed by a last arrow. Line 2: prompt character, green or red.
+  PS1="${_line}${_rst}$(_col "$_seg_bg")${_sep}${_rst}\n$(_col "$prompt_col")❯${_rst} "
 
   printf '\033]0;%s\a' "${PWD/#"$HOME"/"~"}"   # terminal tab title: current directory
 }
