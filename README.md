@@ -1,6 +1,38 @@
 # Install Software
 
-## windows
+## Überall
+
+### chezmoi.io
+
+dotfiles Manager. Beim ersten `chezmoi init` wird gefragt, ob es ein Work-Rechner ist (`work`); davon hängen Brewfile, Git-Config und Proxy ab.
+
+```bash
+chezmoi init https://github.com/hbre/dotfiles.git
+chezmoi cd
+git config user.email "hbre@users.noreply.github.com"
+git config user.name "hbre"
+```
+
+### Prompt
+
+Zsh und PowerShell nutzen einen Prompt ohne zusätzliche Tools (kein oh-my-posh, starship oder posh-git), so dass er auch auf Work-Rechnern ohne Installation läuft: [dot_zshrc.tmpl](dot_zshrc.tmpl) und [dot_config/powershell/prompt.ps1](dot_config/powershell/prompt.ps1). Für das Branch-Symbol wird eine Nerd Font im Terminal gebraucht.
+
+## macOS / Linux
+
+### Homebrew
+
+Das Brewfile wird von chezmoi nach `~/.config/homebrew/Brewfile` gerendert. Es enthält Blöcke für alle Rechner, Work, Work mac, privat und privat mac; auf Work-Rechnern kommen nur die dienstlich erlaubten Pakete.
+
+```bash
+brew bundle --file=~/.config/homebrew/Brewfile        # installieren
+brew bundle check --file=~/.config/homebrew/Brewfile  # nur prüfen
+```
+
+### PowerShell (pwsh)
+
+Das Profil liegt in `~/.config/powershell/profile.ps1` und lädt den gemeinsamen Prompt.
+
+## Windows
 
 ### winget
 
@@ -28,20 +60,9 @@ scoop install sudo ripgrep lessmsi gow dark chezmoi 7zip
 scoop bucket add extras
 ```
 
-## Überall
+### PowerShell-Module
 
-### chezmoi.io
-
-dotfiles Manager
-
-```bash
-chezmoi init https://github.com/hbre/dotfiles.git
-chezmoi cd
-git config user.email "hbre@users.noreply.github.com"
-git config user.name "hbre"
-```
-
-### powershell prompt
+Profil: `Documents/PowerShell/Microsoft.PowerShell_profile.ps1`, lädt ebenfalls den gemeinsamen Prompt aus `~/.config/powershell/prompt.ps1`.
 
 ```powershell
 # if mirror
@@ -95,7 +116,7 @@ dotnet tool install --global nuke.globaltool
 dotnet tool install --global placeholder-tool
 ```
 
-# security
+## security
 
 chezmoi secret keyring set --service=mirror --user=USERNAME
 chezmoi secret keyring set --service=gitlab --user=USERNAME
