@@ -1,7 +1,7 @@
 # Shared PowerShell prompt for Windows, macOS and Linux (dot-sourced by both profiles).
 # Built-in PowerShell only, no modules or tools: same look as the zsh prompt in dot_zshrc.tmpl.
 #
-#   host (venv) ~/path  main ! ? ≡1 ⇡2  ✘ 1 ✦2 3s
+#   (venv) ~/path  main ! ? ≡1 ⇡2  ✘ 1 ✦2 3s
 #   ❯
 
 $script:PromptEsc = [char]27
@@ -62,15 +62,17 @@ function global:prompt {
     $ok = $?
     $exit = $global:LASTEXITCODE
 
-    # Host always; orange user@host over SSH or as root
+    # Orange identity: hostname only over SSH, username only if it is not the default one
+    # (default: starts with "henning", does not end in a digit, at least 5 characters)
     $user = [Environment]::UserName
-    $hostName = [Environment]::MachineName
-    if ($env:SSH_CONNECTION -or $user -eq 'root') {
-        $identity = (Get-PromptColor 214 "$user@$hostName") + ' '
+    $parts = ''
+    if (-not ($user -like 'henning*' -and $user -notmatch '\d$' -and $user.Length -ge 5)) { $parts = $user }
+    if ($env:SSH_CONNECTION) {
+        if ($parts) { $parts += '@' }
+        $parts += [Environment]::MachineName
     }
-    else {
-        $identity = (Get-PromptColor 244 $hostName) + ' '
-    }
+    $identity = ''
+    if ($parts) { $identity = (Get-PromptColor 214 $parts) + ' ' }
 
     $venv = ''
     if ($env:VIRTUAL_ENV) { $venv = (Get-PromptColor 179 "($(Split-Path -Leaf $env:VIRTUAL_ENV))") + ' ' }

@@ -45,7 +45,6 @@ setopt PROMPT_SUBST
 typeset -g _git_icon=$''   # branch glyph, needs a Nerd Font
 typeset -g _last_duration=""
 typeset -g _cmd_start=""
-typeset -g _default_user="{{ .chezmoi.username }}"
 typeset -g _identity=""
 typeset -g _venv=""
 
@@ -95,14 +94,14 @@ _fmt_duration() {
 
 _prompt_preexec() { _cmd_start=$EPOCHREALTIME }
 
-# Identity in the prompt: hostname always. Orange user@host over SSH or when not the
-# default user (e.g. root), dim host alone on the local machine.
+# Identity in the prompt, orange: the hostname only over SSH (not on the same machine),
+# the username only if it is not the default one. Default user: starts with "henning",
+# does not end in a digit, at least 5 characters. Shown as user@host, user or host.
 _prompt_identity() {
-  if [[ -n $SSH_CONNECTION || $USER != $_default_user ]]; then
-    _identity="%F{214}%n@%m%f "
-  else
-    _identity="%F{244}%m%f "
-  fi
+  local u=${(L)USER} parts=""
+  if ! [[ $u == henning* && $u != *[0-9] && ${#u} -ge 5 ]]; then parts=$USER; fi
+  if [[ -n $SSH_CONNECTION ]]; then parts+="${parts:+@}%m"; fi
+  _identity=${parts:+"%F{214}${parts}%f "}
 }
 
 # Active Python venv, shown as (name); the venv's own prompt change is switched off
