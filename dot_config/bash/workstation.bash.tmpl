@@ -8,6 +8,8 @@ command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
 if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
   source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
   source /opt/homebrew/opt/chruby/share/chruby/auto.sh
+  # auto.sh replaces the DEBUG trap and with it the command timer of prompt.bash: run both
+  declare -F _prompt_preexec >/dev/null && trap '_prompt_preexec; chruby_auto' DEBUG
 fi
 
 # docker-compose typed by habit: run the compose plugin (docker compose) instead

@@ -78,11 +78,11 @@ _fmt_duration() {
   fi
 }
 
-# Start time in microseconds (EPOCHREALTIME without the dot), set before each command
+# Start time in microseconds (EPOCHREALTIME without the decimal separator, which depends on the locale), set before each command
 _cmd_start=""
 _prompt_preexec() {
   _in_prompt_command && return
-  [[ -z $_cmd_start ]] && _cmd_start=${EPOCHREALTIME/./}
+  [[ -z $_cmd_start ]] && _cmd_start=${EPOCHREALTIME//[!0-9]/}
 }
 
 # True if the command about to run is one of our PROMPT_COMMAND entries (no timing for those)
@@ -132,7 +132,7 @@ _prompt_precmd() {
   jobs_n=$(jobs -p | grep -c .)
   (( jobs_n > 0 )) && info="✦${jobs_n}"
   if [[ -n $_cmd_start ]]; then
-    secs=$(( (${EPOCHREALTIME/./} - _cmd_start) / 1000000 ))
+    secs=$(( (${EPOCHREALTIME//[!0-9]/} - _cmd_start) / 1000000 ))
     (( secs >= 1 )) && info+="${info:+ }$(_fmt_duration "$secs")"
     _cmd_start=""
   fi
