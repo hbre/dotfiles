@@ -6,6 +6,12 @@ Dotfiles und Setup für Linux, macOS und Windows, verwaltet mit [chezmoi](https:
 
 ## Neuer Rechner (Linux und macOS)
 
+### Default dotfiles folder
+```bash
+chezmoi init https://github.com/hbre/dotfiles.git
+```
+
+### special clone location
 ```bash
 git clone https://github.com/hbre/dotfiles.git ~/repos/dotfiles
 mkdir -p ~/.local/share && ln -s ~/repos/dotfiles ~/.local/share/chezmoi
@@ -31,7 +37,8 @@ Danach reicht `chezmoi update`, um Änderungen aus dem Repo zu holen und anzuwen
 - `gitlab`: Firmen-GitLab. Dann fragt `companydomain` und `gitlabprefix` nach.
 - `fullname`: dein Name für Git-Commits (`user.name`).
 - `username`: Standard-Benutzername. Der Prompt zeigt den Benutzernamen nicht an, solange er mit diesem Wert beginnt, nicht auf eine Ziffer endet und mindestens 5 Zeichen lang ist. Vorschlag ist der aktuelle Login-Name.
-- E-Mail, iTerm2 ja/nein, Workstation ja/nein.
+- E-Mail: vollständige Adresse oder nur der GitHub-Benutzername. Ohne `@` wird `<name>@users.noreply.github.com` daraus.
+- iTerm2 ja/nein, Workstation ja/nein.
 
 Die Werte stehen nur lokal in `~/.config/chezmoi/chezmoi.toml`, nicht im Repo.
 
