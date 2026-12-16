@@ -247,8 +247,8 @@ _prompt_precmd() {
   _seg 238 "$os %D{%H:%M}"
 
   # Identity, orange: the hostname only over SSH, the username only if it is not the default one.
-  # Default user: starts with "henning", does not end in a digit, at least 5 characters.
-  if ! [[ $u == henning* && $u != *[0-9] && ${#u} -ge 5 ]]; then parts=$USER; fi
+  # Default user (username from chezmoi init): starts with it, does not end in a digit, at least 5 characters.
+  if ! [[ $u == {{ .username | lower | quote }}* && $u != *[0-9] && ${#u} -ge 5 ]]; then parts=$USER; fi
   if [[ -n $SSH_CONNECTION ]]; then parts+="${parts:+@}%m"; fi
   [[ -n $parts ]] && _seg 166 "$parts"
 

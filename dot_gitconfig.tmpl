@@ -6,7 +6,7 @@
 
 	
 [user]
-	name = Henning Bredenkötter
+	name = {{ .fullname | quote }}
 	email = {{ .email | quote }}
 
 {{- if eq .chezmoi.os "darwin" }}

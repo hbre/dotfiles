@@ -95,10 +95,10 @@ function global:prompt {
     $segments.Add(@(238, "$(Get-PromptChar $os) $(Get-Date -Format HH:mm)"))
 
     # Orange identity: hostname only over SSH, username only if it is not the default one
-    # (default: starts with "henning", does not end in a digit, at least 5 characters)
+    # (default user from chezmoi init: starts with it, does not end in a digit, at least 5 characters)
     $user = [Environment]::UserName
     $parts = ''
-    if (-not ($user -like 'henning*' -and $user -notmatch '\d$' -and $user.Length -ge 5)) { $parts = $user }
+    if (-not ($user -like {{ printf "%s*" .username | quote }} -and $user -notmatch '\d$' -and $user.Length -ge 5)) { $parts = $user }
     if ($env:SSH_CONNECTION) {
         if ($parts) { $parts += '@' }
         $parts += [Environment]::MachineName

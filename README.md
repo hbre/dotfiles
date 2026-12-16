@@ -29,15 +29,17 @@ Danach reicht `chezmoi update`, um Änderungen aus dem Repo zu holen und anzuwen
 - `proxy`: Proxy-URL, z. B. `http://proxy.example.com:3128`. Leer lassen für keinen Proxy. Danach fragt `noproxy` nach, die Ausnahmen (kommagetrennt). Die Werte landen in PowerShell-Profil, `pip.ini`, `.npmrc` und `.gitconfig`.
 - `pipindex`, `npmregistry`: Paket-Index-URLs, z. B. eines Firmen-Mirrors. Leer lassen für die öffentlichen Standard-Index.
 - `gitlab`: Firmen-GitLab. Dann fragt `companydomain` und `gitlabprefix` nach.
+- `fullname`: dein Name für Git-Commits (`user.name`).
+- `username`: Standard-Benutzername. Der Prompt zeigt den Benutzernamen nicht an, solange er mit diesem Wert beginnt, nicht auf eine Ziffer endet und mindestens 5 Zeichen lang ist. Vorschlag ist der aktuelle Login-Name.
 - E-Mail, iTerm2 ja/nein, Workstation ja/nein.
 
 Die Werte stehen nur lokal in `~/.config/chezmoi/chezmoi.toml`, nicht im Repo.
 
-Commits in diesem Repo bekommen die Identität aus dem Repo, bei Bedarf setzt du sie lokal:
+Die Git-Identität (`user.name`, `user.email`) kommt aus `chezmoi init`. Im Repo selbst kannst du sie bei Bedarf lokal überschreiben:
 
 ```bash
-git -C ~/repos/dotfiles config user.email "hbre@users.noreply.github.com"
-git -C ~/repos/dotfiles config user.name "hbre"
+git -C ~/repos/dotfiles config user.email "<deine-E-Mail>"
+git -C ~/repos/dotfiles config user.name "<dein Name>"
 ```
 
 ## Zsh

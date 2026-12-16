@@ -1,4 +1,8 @@
+{{- $fullname := promptStringOnce . "fullname" "Full name (for git commits)" -}}
 {{- $email := promptStringOnce . "email" "Email address" -}}
+
+{{- /* Default user: the prompt hides the username while it starts with this value, does not end in a digit and has at least 5 characters. */ -}}
+{{- $username := promptStringOnce . "username" "Default username (the prompt hides it while it matches, e.g. your everyday login)" .chezmoi.username -}}
 
 {{- /* Empty answer = no proxy / no custom index. Values are full URLs, e.g. http://proxy.example.com:3128 */ -}}
 {{- $proxy := promptStringOnce . "proxy" "HTTP(S) proxy URL (empty = no proxy)" "" -}}
@@ -24,6 +28,8 @@
 
 
 [data]
+    fullname = {{ $fullname | quote }}
+    username = {{ $username | quote }}
     email = {{ $email | quote }}
     proxy = {{ $proxy | quote }}
     noproxy = {{ $noproxy | quote }}
