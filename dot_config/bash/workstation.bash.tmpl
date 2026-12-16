@@ -12,9 +12,6 @@ if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
   declare -F _prompt_preexec >/dev/null && trap '_prompt_preexec; chruby_auto' DEBUG
 fi
 
-# docker-compose typed by habit: run the compose plugin (docker compose) instead
-command -v docker >/dev/null 2>&1 && alias docker-compose="docker compose"
-
 # direnv: per-directory environments, only if installed
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)"
 

@@ -10,9 +10,6 @@ if [[ -r /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
   source /opt/homebrew/opt/chruby/share/chruby/auto.sh
 fi
 
-# docker-compose typed by habit: run the compose plugin (docker compose) instead
-(( $+commands[docker] )) && alias docker-compose="docker compose"
-
 # direnv: per-directory environments, only if installed
 command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 

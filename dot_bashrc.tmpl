@@ -15,11 +15,16 @@ fi
 
 # Tool messages in English (git, gh, brew, ...). Only the language of messages changes.
 export LANGUAGE=en                 # gettext picks this before LC_MESSAGES
-export LC_MESSAGES=en_US.UTF-8
+# en_US is not generated on every server: C.UTF-8 also gives English messages, without a setlocale warning
+if locale -a 2>/dev/null | grep -qiE '^en_US\.utf-?8$'; then
+  export LC_MESSAGES=en_US.UTF-8
+else
+  export LC_MESSAGES=C.UTF-8
+fi
 export DOTNET_CLI_UI_LANGUAGE=en
 
-# PATH: personal bin and cargo (only entries that exist are useful, missing ones are harmless)
-export PATH="$HOME/bin:$HOME/.cargo/bin:$PATH"
+# PATH: personal bin, ~/.local/bin (pipx, uv, ...) and cargo (only entries that exist are useful, missing ones are harmless)
+export PATH="$HOME/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export COLORTERM=truecolor
 export HOMEBREW_API_AUTO_UPDATE_SECS=3600
 
@@ -27,12 +32,16 @@ export HOMEBREW_API_AUTO_UPDATE_SECS=3600
 HISTFILE="${HOME}/.bash_history"
 HISTSIZE=50000
 HISTFILESIZE=50000
-HISTCONTROL=erasedups              # zsh HIST_IGNORE_ALL_DUPS: older duplicates are removed
+HISTCONTROL=erasedups:ignorespace  # remove older duplicates, skip commands with a leading space
 shopt -s histappend                # append instead of overwrite (APPEND_HISTORY)
 
 # Shell behaviour
 shopt -s autocd 2>/dev/null        # AUTO_CD (bash 4+)
 alias sudo="sudo "
+# Colored ls, if this ls knows the option
+ls --color=auto -d / >/dev/null 2>&1 && alias ls='ls --color=auto'
+# docker-compose typed by habit: run the compose plugin (docker compose) instead
+command -v docker >/dev/null 2>&1 && alias docker-compose="docker compose"
 
 # --- Modules from ~/.config/bash ---
 # workstation.bash: dev-machine extras (fzf, direnv, chruby, kiro, ...), only on workstations

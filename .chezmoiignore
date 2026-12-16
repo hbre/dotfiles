@@ -34,4 +34,7 @@ Documents
 {{- if or .managed (eq .chezmoi.os "windows") }}
 # docker compose link points at the brew binary, which managed machines do not install
 .docker/cli-plugins
+{{- else if and (eq .chezmoi.os "linux") (not (stat "/home/linuxbrew/.linuxbrew/bin/docker-compose")) }}
+# no brew compose on this host: the link would dangle, the distro package brings its own plugin
+.docker/cli-plugins
 {{- end }}

@@ -16,11 +16,16 @@ fi
 
 # Tool messages in English (git, gh, brew, ...). Only the language of messages changes.
 export LANGUAGE=en                 # gettext picks this before LC_MESSAGES
-export LC_MESSAGES=en_US.UTF-8
+# en_US is not generated on every server: C.UTF-8 also gives English messages, without a setlocale warning
+if locale -a 2>/dev/null | grep -qiE '^en_US\.utf-?8$'; then
+  export LC_MESSAGES=en_US.UTF-8
+else
+  export LC_MESSAGES=C.UTF-8
+fi
 export DOTNET_CLI_UI_LANGUAGE=en
 
-# PATH: personal bin and cargo (only entries that exist are useful, missing ones are harmless)
-export PATH="$HOME/bin:$HOME/.cargo/bin:$PATH"
+# PATH: personal bin, ~/.local/bin (pipx, uv, ...) and cargo (only entries that exist are useful, missing ones are harmless)
+export PATH="$HOME/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export COLORTERM=truecolor
 export HOMEBREW_API_AUTO_UPDATE_SECS=3600
 
@@ -34,6 +39,8 @@ setopt APPEND_HISTORY HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS SHARE_HISTORY
 setopt AUTO_CD INTERACTIVE_COMMENTS
 
 alias sudo="sudo "
+# docker-compose typed by habit: run the compose plugin (docker compose) instead
+(( $+commands[docker] )) && alias docker-compose="docker compose"
 
 # --- Modules from ~/.config/zsh, the order matters ---
 # workstation.zsh: dev-machine extras (fzf, direnv, ruby, kiro, ...), only on workstations
