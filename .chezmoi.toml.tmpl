@@ -1,5 +1,11 @@
 {{- $fullname := promptStringOnce . "fullname" "Full name (for git commits)" -}}
-{{- $email := promptStringOnce . "email" "Email address" -}}
+{{- $email := promptStringOnce . "email" "Email address, or only your GitHub username (becomes <user>@users.noreply.github.com)" -}}
+{{- /* No @ in the answer: treat it as a GitHub username and use the noreply address. */ -}}
+{{- if $email -}}
+{{-   if not (contains "@" $email) -}}
+{{-     $email = printf "%s@users.noreply.github.com" $email -}}
+{{-   end -}}
+{{- end -}}
 
 {{- /* Default user: the prompt hides the username while it starts with this value, does not end in a digit and has at least 5 characters. */ -}}
 {{- $username := promptStringOnce . "username" "Default username (the prompt hides it while it matches, e.g. your everyday login)" .chezmoi.username -}}
