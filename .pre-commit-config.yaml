@@ -8,6 +8,7 @@ repos:
       - id: check-merge-conflict
       - id: pretty-format-json
         args: ["--autofix"]
+        exclude: ^\.vscode/
       - id: check-yaml
       - id: check-docstring-first
       - id: check-xml
