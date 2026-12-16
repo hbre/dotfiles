@@ -38,3 +38,21 @@ Documents
 # no brew compose on this host: the link would dangle, the distro package brings its own plugin
 .docker/cli-plugins
 {{- end }}
+
+# Only deploy config for tools that are installed. After installing one, run `chezmoi apply` again.
+{{- if not (lookPath "zsh") }}
+.zshrc
+.config/zsh
+{{- end }}
+
+{{- if and (ne .chezmoi.os "windows") (not (lookPath "pwsh")) }}
+.config/powershell
+{{- end }}
+
+{{- if not (or (lookPath "brew") (stat "/opt/homebrew/bin/brew") (stat "/home/linuxbrew/.linuxbrew/bin/brew") (stat "/usr/local/bin/brew")) }}
+.config/homebrew
+{{- end }}
+
+{{- if not (lookPath "glab") }}
+.config/glab-cli
+{{- end }}

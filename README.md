@@ -49,6 +49,8 @@ git -C ~/repos/dotfiles config user.email "<deine-E-Mail>"
 git -C ~/repos/dotfiles config user.name "<dein Name>"
 ```
 
+Config für `zsh`, `pwsh`, Homebrew und `glab` wird nur angelegt, wenn das jeweilige Programm installiert ist, ebenso die Git-Einträge für `git-lfs`, `gh` und `glab`. Nach einer Neuinstallation `chezmoi apply` erneut ausführen.
+
 ## Zsh
 
 Die Basis-Config läuft auf allen Rechnern, auch auf Servern. `dot_zshrc.tmpl` enthält nur Umgebung, History und Shell-Optionen und lädt aus `dot_config/zsh/` die Module `completion.zsh`, `keys.zsh`, `plugins.zsh` und `prompt.zsh`. Bash ist genauso aufgebaut (`dot_config/bash/`). Auf Workstations kommen Extras aus `dot_config/zsh/workstation.zsh.tmpl` dazu.

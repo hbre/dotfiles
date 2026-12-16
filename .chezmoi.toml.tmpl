@@ -50,6 +50,9 @@
     gitlabhost = {{ if $gitlabprefix }}{{ printf "%s.%s" $gitlabprefix $companydomain | quote }}{{ else }}""{{ end }}
 
 
+{{- /* Servers have no VS Code: without [edit], chezmoi uses $EDITOR or vi. */ -}}
+{{- if $workstation }}
 [edit]
     command = "code"
     args = ["--wait"]
+{{- end }}

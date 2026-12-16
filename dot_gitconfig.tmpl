@@ -1,10 +1,10 @@
+{{- if lookPath "git-lfs" -}}
 [filter "lfs"]
 	process = git-lfs filter-process
 	required = true
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
-
-	
+{{ end -}}
 [user]
 	name = {{ .fullname | quote }}
 	email = {{ .email | quote }}
@@ -15,15 +15,19 @@
 [credential]
 	helper = osxkeychain
 {{- end }}
+{{- if lookPath "gh" }}
 [credential "https://github.com"]
 	helper =
 	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
 	helper = !gh auth git-credential
+{{- end }}
+{{- if lookPath "glab" }}
 [credential "https://gitlab.com"]
 	helper =
 	helper = !glab auth git-credential
+{{- end }}
 [color]
 	branch = auto
 	diff = auto
@@ -67,7 +71,9 @@
 	indentHeuristic = true
 
 [help]
+{{- if .workstation }}
 	format = html
+{{- end }}
 	autocorrect = 15
 
 [pull]
