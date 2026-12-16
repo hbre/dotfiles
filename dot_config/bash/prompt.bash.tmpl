@@ -1,0 +1,156 @@
+# Sourced from ~/.bashrc.
+
+# --- Prompt ---
+# \001 and \002 mark colour codes as zero-width for readline (bash equivalent of %F{..} / %f)
+_col() { printf '\001\033[38;5;%sm\002' "$1"; }
+_rst=$'\001\033[0m\002'
+_sep=$'\ue0b0'                     # powerline arrow between segments, needs a Nerd Font
+
+# _seg <background> <text>: appends a segment to _line. The text may change the foreground colour
+# with _col, but must not reset, or the background is lost.
+_seg() {
+  [[ -n $_seg_bg ]] && _line+=$'\001'"\033[38;5;${_seg_bg};48;5;$1m"$'\002'"$_sep"
+  _line+=$'\001'"\033[0;38;5;231;48;5;$1m"$'\002'" $2 "
+  _seg_bg=$1
+}
+
+# Git segment: branch, ✏️ when dirty, then counts: +staged !unstaged ?untracked ≡stash ⇡ahead ⇣behind
+# Sets _git_info (segment text) and _git_branch. PS1 only refers to ${_git_branch}: bash runs $(...)
+# found in PS1 itself, and branch names may contain it. The value of a variable is not expanded again.
+_git_prompt() {
+  local st line xy oid="" ab="" ahead=0 behind=0 stash=0 action="" gitdir marks=""
+  local n_staged=0 n_unstaged=0 n_untracked=0
+  _git_info="" _git_branch=""
+  st=$(git status --porcelain=v2 --branch 2>/dev/null) || return 0
+  while IFS= read -r line; do
+    case $line in
+      "# branch.oid "*) oid=${line#"# branch.oid "} ;;
+      "# branch.head "*) _git_branch=${line#"# branch.head "} ;;
+      "# branch.ab "*)
+        ab=${line#"# branch.ab "}
+        ahead=${ab%% *}; ahead=${ahead#+}
+        behind=${ab##* }; behind=${behind#-}
+        ;;
+      [12]" "*)
+        xy=${line:2:2}
+        [[ ${xy:0:1} != . ]] && n_staged=$((n_staged + 1))
+        [[ ${xy:1:1} != . ]] && n_unstaged=$((n_unstaged + 1))
+        ;;
+      "u "*) n_unstaged=$((n_unstaged + 1)) ;;
+      "? "*) n_untracked=$((n_untracked + 1)) ;;
+    esac
+  done <<< "$st"
+  [[ $_git_branch == "(detached)" ]] && _git_branch=${oid:0:7}
+
+  gitdir=$(git rev-parse --git-dir 2>/dev/null)
+  if   [[ -d $gitdir/rebase-merge || -d $gitdir/rebase-apply ]]; then action=rebase
+  elif [[ -f $gitdir/MERGE_HEAD ]];       then action=merge
+  elif [[ -f $gitdir/CHERRY_PICK_HEAD ]]; then action=cherry-pick
+  elif [[ -f $gitdir/REVERT_HEAD ]];      then action=revert
+  elif [[ -f $gitdir/BISECT_LOG ]];       then action=bisect
+  fi
+
+  stash=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null)
+  stash=${stash:-0}
+
+  (( n_staged + n_unstaged + n_untracked )) && marks+=" ✏️ "
+  (( n_staged ))    && marks+=" $(_col 120)+${n_staged}"
+  (( n_unstaged ))  && marks+=" $(_col 217)!${n_unstaged}"
+  (( n_untracked )) && marks+=" $(_col 222)?${n_untracked}"
+  (( stash > 0 ))   && marks+=" $(_col 223)≡${stash}"
+  (( ahead > 0 ))   && marks+=" $(_col 159)⇡${ahead}"
+  (( behind > 0 ))  && marks+=" $(_col 159)⇣${behind}"
+
+  _git_info=$'\ue0a0'" "'${_git_branch}'
+  [[ -n $action ]] && _git_info+="|${action}"
+  _git_info+=$marks
+}
+
+# "1h2m", "3m4s", "5s" for the duration of the last command (seconds as integer)
+_fmt_duration() {
+  local s=$1
+  if (( s >= 3600 )); then
+    printf '%dh%dm' $((s / 3600)) $(((s % 3600) / 60))
+  elif (( s >= 60 )); then
+    printf '%dm%ds' $((s / 60)) $((s % 60))
+  else
+    printf '%ds' "$s"
+  fi
+}
+
+# Start time in microseconds (EPOCHREALTIME without the dot), set before each command
+_cmd_start=""
+_prompt_preexec() {
+  _in_prompt_command && return
+  [[ -z $_cmd_start ]] && _cmd_start=${EPOCHREALTIME/./}
+}
+
+# True if the command about to run is one of our PROMPT_COMMAND entries (no timing for those)
+_in_prompt_command() {
+  local IFS=';' p
+  for p in $PROMPT_COMMAND; do
+    p=${p#"${p%%[![:space:]]*}"}
+    p=${p%"${p##*[![:space:]]}"}
+    [[ $p == "$BASH_COMMAND" ]] && return 0
+  done
+  return 1
+}
+trap '_prompt_preexec' DEBUG
+
+_prompt_precmd() {
+  local last=$?                       # must stay the first line: exit status of the last command
+  local parts="" os="🐧" secs=0 jobs_n=0 info="" prompt_col=76
+  history -a; history -n              # SHARE_HISTORY: write now, read what other shells wrote
+  [[ $OSTYPE == darwin* ]] && os="🍎"
+  _line="" _seg_bg=""
+
+  # System and time (\A: HH:MM)
+  _seg 238 "$os \\A"
+
+  # Identity, orange: the hostname only over SSH, the username only if it is not the default one.
+  # Default user (username from chezmoi init): starts with it and does not end in a digit.
+  if ! [[ $USER == {{ .username | quote }}* && $USER != *[0-9] ]]; then parts=$USER; fi
+  if [[ -n ${SSH_CONNECTION:-} ]]; then parts+="${parts:+@}${HOSTNAME%%.*}"; fi
+  [[ -n $parts ]] && _seg 166 "$parts"
+
+  # Git, blue
+  _git_prompt
+  [[ -n $_git_info ]] && _seg 25 "$_git_info"
+
+  # Active Python venv. Names and paths go into PS1 only as variable references, see _git_prompt.
+  if [[ -n ${VIRTUAL_ENV:-} ]]; then
+    _venv_name=${VIRTUAL_ENV##*/}
+    _seg 29 '🐍 ${_venv_name}'
+  fi
+
+  # Directory, 🏠 instead of the home path
+  _dir=$PWD
+  [[ $PWD == "$HOME" || $PWD == "$HOME"/* ]] && _dir="🏠 ${PWD#"$HOME"}"
+  _seg 31 '${_dir}'
+
+  # Background jobs and duration of the last command (from 1 s on), only if there is something
+  jobs_n=$(jobs -p | grep -c .)
+  (( jobs_n > 0 )) && info="✦${jobs_n}"
+  if [[ -n $_cmd_start ]]; then
+    secs=$(( (${EPOCHREALTIME/./} - _cmd_start) / 1000000 ))
+    (( secs >= 1 )) && info+="${info:+ }$(_fmt_duration "$secs")"
+    _cmd_start=""
+  fi
+  [[ -n $info ]] && _seg 240 "$info"
+
+  # Exit status of the last command
+  if (( last == 0 )); then
+    _seg 34 "✅"
+  else
+    _seg 124 "❌ $last"
+    prompt_col=203
+  fi
+
+  # Line 1: the segments, closed by a last arrow. Line 2: prompt character, green or red.
+  PS1="${_line}${_rst}$(_col "$_seg_bg")${_sep}${_rst}\n$(_col "$prompt_col")❯${_rst} "
+
+  printf '\033]0;%s\a' "${PWD/#"$HOME"/"~"}"   # terminal tab title: current directory
+}
+
+# Keep an already set PROMPT_COMMAND (VTE terminals, chruby, ...), our hook runs first
+PROMPT_COMMAND="_prompt_precmd${PROMPT_COMMAND:+;$PROMPT_COMMAND}"

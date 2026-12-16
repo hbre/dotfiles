@@ -1,0 +1,143 @@
+# Sourced from ~/.zshrc.
+
+# Prompt: built-in zsh only, coloured segments like prompt.bash
+zmodload zsh/datetime
+autoload -Uz add-zsh-hook
+setopt PROMPT_SUBST
+
+typeset -g _sep=$''   # powerline arrow between segments, needs a Nerd Font
+typeset -g _line="" _seg_bg="" _git_info="" _git_branch="" _venv_name="" _dir="" _cmd_start=""
+
+# _seg <background> <text>: appends a segment to _line. The text may change the foreground colour
+# (%F), but must not reset the background (%k).
+_seg() {
+  [[ -n $_seg_bg ]] && _line+="%K{$1}%F{$_seg_bg}${_sep}"
+  _line+="%K{$1}%F{231} $2 "
+  _seg_bg=$1
+}
+
+# Git segment: branch, ✏️ when dirty, then counts: +staged !unstaged ?untracked ≡stash ⇡ahead ⇣behind
+# Branch, venv and directory go into PROMPT only as variable references (the value of a variable is
+# not expanded again), with % doubled so it is not read as a prompt escape.
+_git_prompt() {
+  local st line xy oid="" ab="" ahead=0 behind=0 stash=0 action="" gitdir marks=""
+  local n_staged=0 n_unstaged=0 n_untracked=0
+  _git_info="" _git_branch=""
+  st=$(git status --porcelain=v2 --branch 2>/dev/null) || return 0
+  for line in ${(f)st}; do
+    case $line in
+      "# branch.oid "*) oid=${line#"# branch.oid "} ;;
+      "# branch.head "*) _git_branch=${line#"# branch.head "} ;;
+      "# branch.ab "*)
+        ab=${line#"# branch.ab "}
+        ahead=${ab%% *}; ahead=${ahead#+}
+        behind=${ab##* }; behind=${behind#-}
+        ;;
+      [12]" "*)
+        xy=${line[3,4]}
+        [[ ${xy[1]} != . ]] && (( ++n_staged ))
+        [[ ${xy[2]} != . ]] && (( ++n_unstaged ))
+        ;;
+      "u "*) (( ++n_unstaged )) ;;
+      "? "*) (( ++n_untracked )) ;;
+    esac
+  done
+  [[ $_git_branch == "(detached)" ]] && _git_branch=${oid[1,7]}
+  _git_branch=${_git_branch//\%/%%}
+
+  gitdir=$(git rev-parse --git-dir 2>/dev/null)
+  if   [[ -d $gitdir/rebase-merge || -d $gitdir/rebase-apply ]]; then action=rebase
+  elif [[ -f $gitdir/MERGE_HEAD ]];       then action=merge
+  elif [[ -f $gitdir/CHERRY_PICK_HEAD ]]; then action=cherry-pick
+  elif [[ -f $gitdir/REVERT_HEAD ]];      then action=revert
+  elif [[ -f $gitdir/BISECT_LOG ]];       then action=bisect
+  fi
+
+  stash=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null)
+  stash=${stash:-0}
+
+  (( n_staged + n_unstaged + n_untracked )) && marks+=" ✏️ "
+  (( n_staged ))    && marks+=" %F{120}+${n_staged}"
+  (( n_unstaged ))  && marks+=" %F{217}!${n_unstaged}"
+  (( n_untracked )) && marks+=" %F{222}?${n_untracked}"
+  (( stash > 0 ))   && marks+=" %F{223}≡${stash}"
+  (( ahead > 0 ))   && marks+=" %F{159}⇡${ahead}"
+  (( behind > 0 ))  && marks+=" %F{159}⇣${behind}"
+
+  _git_info=$''' ${_git_branch}'
+  [[ -n $action ]] && _git_info+="|${action}"
+  _git_info+=$marks
+}
+
+# "1h2m", "3m4s", "5s" for the duration of the last command
+_fmt_duration() {
+  local s=${1%.*}
+  if (( s >= 3600 )); then
+    print -r -- "$((s / 3600))h$(( (s % 3600) / 60 ))m"
+  elif (( s >= 60 )); then
+    print -r -- "$((s / 60))m$((s % 60))s"
+  else
+    print -r -- "${s}s"
+  fi
+}
+
+_prompt_preexec() { _cmd_start=$EPOCHREALTIME }
+
+export VIRTUAL_ENV_DISABLE_PROMPT=1   # the venv gets its own segment
+
+_prompt_precmd() {
+  local last=$?                       # must stay the first line: exit status of the last command
+  local u=${(L)USER} parts="" os="🐧" info="" prompt_col=76
+  [[ $OSTYPE == darwin* ]] && os="🍎"
+  _line="" _seg_bg=""
+
+  # System and time
+  _seg 238 "$os %D{%H:%M}"
+
+  # Identity, orange: the hostname only over SSH, the username only if it is not the default one.
+  # Default user (username from chezmoi init): starts with it, does not end in a digit, at least 5 characters.
+  if ! [[ $u == {{ .username | lower | quote }}* && $u != *[0-9] && ${#u} -ge 5 ]]; then parts=$USER; fi
+  if [[ -n $SSH_CONNECTION ]]; then parts+="${parts:+@}%m"; fi
+  [[ -n $parts ]] && _seg 166 "$parts"
+
+  # Git, blue
+  _git_prompt
+  [[ -n $_git_info ]] && _seg 25 "$_git_info"
+
+  # Active Python venv
+  if [[ -n $VIRTUAL_ENV ]]; then
+    _venv_name=${${VIRTUAL_ENV:t}//\%/%%}
+    _seg 29 '🐍 ${_venv_name}'
+  fi
+
+  # Directory, 🏠 instead of the home path
+  _dir=$PWD
+  [[ $PWD == $HOME || $PWD == $HOME/* ]] && _dir="🏠 ${PWD#$HOME}"
+  _dir=${_dir//\%/%%}
+  _seg 31 '${_dir}'
+
+  # Background jobs and duration of the last command (from 1 s on), only if there is something
+  (( ${#jobstates} )) && info="✦${#jobstates}"
+  if [[ -n $_cmd_start ]]; then
+    local elapsed=$(( EPOCHREALTIME - _cmd_start ))
+    (( elapsed >= 1 )) && info+="${info:+ }$(_fmt_duration $elapsed)"
+    _cmd_start=""
+  fi
+  [[ -n $info ]] && _seg 240 "$info"
+
+  # Exit status of the last command
+  if (( last == 0 )); then
+    _seg 34 "✅"
+  else
+    _seg 124 "❌ $last"
+    prompt_col=203
+  fi
+
+  # Line 1: the segments, closed by a last arrow. Line 2: prompt character, green or red.
+  PROMPT="${_line}%k%F{${_seg_bg}}${_sep}%f"$'\n'"%F{${prompt_col}}❯%f "
+
+  print -Pn "\e]0;%~\a"   # terminal tab title: current directory
+}
+
+add-zsh-hook preexec _prompt_preexec
+add-zsh-hook precmd _prompt_precmd

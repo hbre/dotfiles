@@ -51,7 +51,7 @@ git -C ~/repos/dotfiles config user.name "<dein Name>"
 
 ## Zsh
 
-Die Basis-Config (`dot_zshrc.tmpl`) läuft auf allen Rechnern, auch auf Servern. Sie enthält Completion, History, Prompt und Tastenbelegungen. Auf Workstations kommen Extras aus `dot_config/zsh/workstation.zsh.tmpl` dazu.
+Die Basis-Config läuft auf allen Rechnern, auch auf Servern. `dot_zshrc.tmpl` enthält nur Umgebung, History und Shell-Optionen und lädt aus `dot_config/zsh/` die Module `completion.zsh`, `keys.zsh`, `plugins.zsh` und `prompt.zsh`. Bash ist genauso aufgebaut (`dot_config/bash/`). Auf Workstations kommen Extras aus `dot_config/zsh/workstation.zsh.tmpl` dazu.
 
 Auf Servern installierst du Zsh und die beiden Plugins über den Paketmanager. Die Pfade findet die Config automatisch:
 
@@ -64,7 +64,7 @@ chsh -s "$(command -v zsh)"
 
 ### Prompt
 
-Bash, Zsh und PowerShell nutzen denselben zweizeiligen Prompt mit farbigen Segmenten, ohne zusätzliche Tools (kein oh-my-posh, starship oder posh-git): [dot_bashrc.tmpl](dot_bashrc.tmpl), [dot_zshrc.tmpl](dot_zshrc.tmpl) und [dot_config/powershell/prompt.ps1](dot_config/powershell/prompt.ps1). Für die Pfeile und das Branch-Symbol braucht das Terminal eine Nerd Font.
+Bash, Zsh und PowerShell nutzen denselben zweizeiligen Prompt mit farbigen Segmenten, ohne zusätzliche Tools (kein oh-my-posh, starship oder posh-git): [prompt.bash](dot_config/bash/prompt.bash.tmpl), [prompt.zsh](dot_config/zsh/prompt.zsh.tmpl) und [prompt.ps1](dot_config/powershell/prompt.ps1.tmpl). Für die Pfeile und das Branch-Symbol braucht das Terminal eine Nerd Font.
 
 ## Homebrew (macOS und Linux)
 
