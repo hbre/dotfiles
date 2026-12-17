@@ -49,3 +49,6 @@ for _f in completion keys plugins prompt workstation; do
   [[ -r $_f ]] && source "$_f"
 done
 unset _f
+
+# Local overrides are loaded after the shared configuration.
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
