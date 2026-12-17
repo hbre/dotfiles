@@ -5,7 +5,7 @@ editor:
 # What browser glab should run when opening links. This is a global config that cannot be overridden by hostname.
 browser:
 # Set your desired markdown renderer style. Available options are [dark, light, notty] or set a custom style. Refer to https://github.com/charmbracelet/glamour#styles
-glamour_style: dark
+glamour_style: auto
 # Allow glab to automatically check for updates and notify you when there are new updates
 check_update: false
 # Whether or not to display hyperlink escapes when listing things like issues or MRs
@@ -28,3 +28,5 @@ host: {{ .gitlabhost }}
 {{ else }}
 host: gitlab.com
 {{- end }}
+
+glamour_style_auto_migrated: "true"
