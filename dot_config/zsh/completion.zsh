@@ -79,5 +79,6 @@ zstyle ':completion:*' verbose yes
 zstyle ':completion:*' squeeze-slashes true
 zstyle ':completion:*' special-dirs true             # offer . and .. for cd
 zstyle ':completion:*:*:cd:*' tag-order local-directories directory-stack path-directories
+zstyle ':completion:*:*:git:*' tag-order 'common-commands all-commands'
 zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=38;5;203'
 zstyle ':completion:*:*:*:*:processes' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
