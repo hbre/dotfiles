@@ -30,7 +30,8 @@ Danach reicht `chezmoi update`, um Änderungen aus dem Repo zu holen und anzuwen
 `chezmoi init` fragt beim ersten Lauf ab (nach Änderungen an `.chezmoi.toml.tmpl` einmal erneut `chezmoi init`):
 
 - `workstation`: Workstation oder Dev-Rechner mit vollem Setup (fzf, direnv, Kiro, ...). Nein heißt Server: nur Basis-Zsh mit Prompt.
-- `managed`: verwalteter Rechner (z. B. Work-Laptop) mit eingeschränktem Paketset. Davon hängen Brewfile und der Docker-Link ab.
+- `managed`: verwalteter Rechner (z. B. Work-Laptop) mit eingeschränktem Paketset. Davon hängt das Brewfile ab.
+- `docker`, `podman`: Container-Engines, unabhängig voneinander (keine, eine oder beide). Steuern die Pakete im Brewfile. Mit `docker` wird außerdem `~/.docker/cli-plugins/docker-compose` verlinkt, sobald das brew-Paket installiert ist, also nach `brew bundle` noch einmal `chezmoi apply` ausführen.
 - `gitlab`: Firmen-GitLab benutzen. Davon hängen Git-Credentials und glab ab.
 - `proxy`: Proxy-URL, z. B. `http://proxy.example.com:3128`. Leer lassen für keinen Proxy. Danach fragt `noproxy` nach, die Ausnahmen (kommagetrennt). Die Werte landen in PowerShell-Profil, `pip.ini`, `.npmrc` und `.gitconfig`.
 - `pipindex`, `npmregistry`: Paket-Index-URLs, z. B. eines Firmen-Mirrors. Leer lassen für die öffentlichen Standard-Index.
@@ -70,7 +71,7 @@ Bash, Zsh und PowerShell nutzen denselben zweizeiligen Prompt mit farbigen Segme
 
 ## Homebrew (macOS und Linux)
 
-Das Brewfile wird von chezmoi nach `~/.config/homebrew/Brewfile` gerendert. Es enthält Blöcke für alle Rechner, Managed, Managed mac, privat und privat mac; auf verwalteten Rechnern kommen nur die erlaubten Pakete.
+Das Brewfile wird von chezmoi nach `~/.config/homebrew/Brewfile` gerendert. Es enthält Blöcke für alle Rechner, Docker, Podman, Managed, Managed mac, privat und privat mac; auf verwalteten Rechnern kommen nur die erlaubten Pakete.
 
 ```bash
 brew bundle --file=~/.config/homebrew/Brewfile        # installieren

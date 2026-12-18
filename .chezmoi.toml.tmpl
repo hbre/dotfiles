@@ -22,6 +22,9 @@
 {{- $gitlab := promptBoolOnce . "gitlab" "Use company GitLab (git credentials, glab)?" -}}
 {{- $managed := promptBoolOnce . "managed" "Managed machine (restricted package set, no personal apps, e.g. work laptop)?" -}}
 {{- $workstation := promptBoolOnce . "workstation" "Workstation or dev machine (full zsh setup with prompt, fzf, brew extras)? No = server, plain zsh" -}}
+{{- /* Container engines are independent: none, one or both */ -}}
+{{- $docker := promptBoolOnce . "docker" "Use Docker (docker CLI and compose plugin)?" false -}}
+{{- $podman := promptBoolOnce . "podman" "Use Podman (podman and podman-compose)?" false -}}
 {{- $iterm2 := promptBoolOnce . "iterm2" "Load iTerm2 shell integration (macOS with iTerm2)?" -}}
 
 {{- /* Company GitLab: ask the domain once, then only the host prefix, e.g. "git" for git.<domain> */ -}}
@@ -44,6 +47,8 @@
     gitlab = {{ $gitlab }}
     managed = {{ $managed }}
     workstation = {{ $workstation }}
+    docker = {{ $docker }}
+    podman = {{ $podman }}
     iterm2 = {{ $iterm2 }}
     companydomain = {{ $companydomain | quote }}
     gitlabprefix = {{ $gitlabprefix | quote }}

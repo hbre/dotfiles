@@ -31,12 +31,10 @@ Documents
 .bash_profile
 {{- end }}
 
-{{- if or .managed (eq .chezmoi.os "windows") }}
-# docker compose link points at the brew binary, which managed machines do not install
-.docker/cli-plugins
-{{- else if and (eq .chezmoi.os "linux") (not (stat "/home/linuxbrew/.linuxbrew/bin/docker-compose")) }}
-# no brew compose on this host: the link would dangle, the distro package brings its own plugin
-.docker/cli-plugins
+{{- /* get instead of .docker: machines that have not re-run `chezmoi init` lack the key */}}
+{{- if not (and (get . "docker") (or (stat "/opt/homebrew/bin/docker-compose") (stat "/usr/local/bin/docker-compose") (stat "/home/linuxbrew/.linuxbrew/bin/docker-compose"))) }}
+# docker compose link: only with Docker enabled and the brew binary installed, otherwise it would dangle
+.docker
 {{- end }}
 
 # Only deploy config for tools that are installed. After installing one, run `chezmoi apply` again.

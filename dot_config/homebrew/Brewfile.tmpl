@@ -4,7 +4,7 @@
 #   brew bundle check --file=~/.config/homebrew/Brewfile
 # Only top-level packages are listed (brew leaves), dependencies come along by themselves.
 #
-# Blocks: all machines / managed / managed mac / personal / personal mac
+# Blocks: all machines / containers (docker, podman) / managed / managed mac / personal / personal mac
 
 # --- All machines: tools that are fine on managed machines too ---
 brew "chezmoi"      # dotfiles manager, this repo
@@ -18,6 +18,18 @@ brew "sevenzip"
 brew "git-absorb"   # automatic git commit --fixup
 brew "git-filter-repo"
 brew "fzf"          # fuzzy finder
+{{- if get . "docker" }}
+
+# --- Docker (chezmoi flag docker) ---
+brew "docker"
+brew "docker-compose"   # docker compose plugin, linked into ~/.docker/cli-plugins
+{{- end }}
+{{- if get . "podman" }}
+
+# --- Podman (chezmoi flag podman) ---
+brew "podman"
+brew "podman-compose"   # used by podman compose
+{{- end }}
 
 
 
@@ -44,8 +56,6 @@ brew "act"          # run GitHub Actions locally
 brew "actionlint"
 brew "automake"
 brew "cmake"
-brew "docker"
-brew "docker-compose"   # docker compose plugin, linked into ~/.docker/cli-plugins
 brew "go"
 brew "hk"           # git hooks and linting
 brew "node"
