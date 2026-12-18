@@ -39,8 +39,6 @@ setopt APPEND_HISTORY HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS SHARE_HISTORY
 setopt AUTO_CD INTERACTIVE_COMMENTS
 
 alias sudo="sudo "
-# docker-compose typed by habit: run the compose plugin (docker compose) instead
-(( $+commands[docker] )) && alias docker-compose="docker compose"
 
 # --- Modules from ~/.config/zsh, the order matters ---
 # workstation.zsh: dev-machine extras (fzf, direnv, ruby, kiro, ...), only on workstations

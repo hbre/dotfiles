@@ -40,8 +40,6 @@ shopt -s autocd 2>/dev/null        # AUTO_CD (bash 4+)
 alias sudo="sudo "
 # Colored ls, if this ls knows the option
 ls --color=auto -d / >/dev/null 2>&1 && alias ls='ls --color=auto'
-# docker-compose typed by habit: run the compose plugin (docker compose) instead
-command -v docker >/dev/null 2>&1 && alias docker-compose="docker compose"
 
 # --- Modules from ~/.config/bash ---
 # workstation.bash: dev-machine extras (fzf, direnv, chruby, kiro, ...), only on workstations
