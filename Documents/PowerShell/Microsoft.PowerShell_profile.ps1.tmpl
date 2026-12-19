@@ -187,12 +187,23 @@ $profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
 $time = Measure-Command { 
     $stepName = "Get-ChildItemColor"
-    if (Get-Module -ListAvailable Get-ChildItemColor) {
-        Import-Module Get-ChildItemColor
-        Set-Alias l Get-ChildItemColor -Option AllScope
-        Set-Alias dir Get-ChildItemColor -Option AllScope
-        Set-Alias ls Get-ChildItemColorFormatWide -Option AllScope
-        Set-Alias ll Get-ChildItemColor -Option AllScope
+    # Get-ChildItemColor costs ~100 ms: the aliases point to stubs that import it on first use.
+    # (Test-Path instead of Get-Module -ListAvailable, which scans all modules.)
+    $gciInstalled = $env:PSModulePath -split ';' | Where-Object { $_ -and (Test-Path (Join-Path $_ 'Get-ChildItemColor')) } | Select-Object -First 1
+    if ($gciInstalled) {
+        function Initialize-GciLazy {
+            Import-Module Get-ChildItemColor
+            Set-Alias l Get-ChildItemColor -Option AllScope -Scope Global
+            Set-Alias dir Get-ChildItemColor -Option AllScope -Scope Global
+            Set-Alias ll Get-ChildItemColor -Option AllScope -Scope Global
+            Set-Alias ls Get-ChildItemColorFormatWide -Option AllScope -Scope Global
+        }
+        function Invoke-GciLazy { Initialize-GciLazy; Get-ChildItemColor @args }
+        function Invoke-GciWideLazy { Initialize-GciLazy; Get-ChildItemColorFormatWide @args }
+        Set-Alias l Invoke-GciLazy -Option AllScope
+        Set-Alias dir Invoke-GciLazy -Option AllScope
+        Set-Alias ll Invoke-GciLazy -Option AllScope
+        Set-Alias ls Invoke-GciWideLazy -Option AllScope
     }
     else {
         $profileHints.Add("Modul Get-ChildItemColor fehlt:`n  Install-Module Get-ChildItemColor -Scope CurrentUser -Force")
