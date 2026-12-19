@@ -154,6 +154,16 @@ $time = Measure-Command {
     [Environment]::SetEnvironmentVariable("LESSCHARSET", "utf-8")
 		
     [Environment]::SetEnvironmentVariable('GIT_SSH', "C:\Windows\System32\OpenSSH\ssh.exe")
+
+    # Git for Windows only puts cmd\ on PATH. Append usr\bin (sh, sed, grep, ...) at the END,
+    # so Windows tools like find.exe/sort.exe and WSL's bash.exe are not shadowed.
+    $gitExe = Get-Command git.exe -ErrorAction SilentlyContinue
+    if ($gitExe) {
+        $gitUsrBin = Join-Path (Split-Path (Split-Path $gitExe.Source)) "usr\bin"
+        if ((Test-Path $gitUsrBin) -and (($env:PATH -split ';') -notcontains $gitUsrBin)) {
+            $env:PATH = "$env:PATH;$gitUsrBin"
+        }
+    }
     
 }
 Write-Host "$($time.Milliseconds)ms"
