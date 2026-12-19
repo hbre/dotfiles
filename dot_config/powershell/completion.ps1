@@ -1,30 +1,40 @@
 # Shared PowerShell completion for Windows, macOS and Linux (dot-sourced by both profiles).
 # Built-in PowerShell and PSReadLine only, no extra modules: same idea as the zsh setup.
 
-# --- Tool completions: generated once into a cache dir, refreshed when the binary is newer ---
+# --- Tool completions: generated once into a cache dir, no Get-Command on the hot path ---
+# Cache files are regenerated after 7 days. A tool that was not found leaves a "<name>.missing"
+# marker for a day, so uninstalled tools do not cost a PATH search on every start.
 $script:CompletionDir = Join-Path $HOME '.cache/powershell/completions'
 if (-not (Test-Path $script:CompletionDir)) { New-Item -ItemType Directory -Force -Path $script:CompletionDir | Out-Null }
 
 # Returns the path of the cached completion script, or $null if the tool is not installed
 function script:Get-ToolCompletionFile([string]$Name, [string[]]$GeneratorArgs) {
-    $cmd = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $cmd) { return $null }
     $file = Join-Path $script:CompletionDir "$Name.ps1"
-    if (-not (Test-Path $file) -or (Get-Item $cmd.Source).LastWriteTime -gt (Get-Item $file).LastWriteTime) {
-        try {
-            $out = & $cmd.Source @GeneratorArgs 2>$null
-            if ($LASTEXITCODE -eq 0 -and $out) { $out | Set-Content -Path $file -Encoding utf8 }
-        }
-        catch { }
+    $missing = Join-Path $script:CompletionDir "$Name.missing"
+    $now = [DateTime]::Now
+    if ([IO.File]::Exists($file)) {
+        if (($now - [IO.File]::GetLastWriteTime($file)).TotalDays -lt 7) { return $file }
     }
-    if (Test-Path $file) { $file }
+    elseif ([IO.File]::Exists($missing) -and ($now - [IO.File]::GetLastWriteTime($missing)).TotalDays -lt 1) {
+        return $null
+    }
+    $cmd = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $cmd) {
+        if (-not [IO.File]::Exists($file)) { New-Item -ItemType File -Force -Path $missing | Out-Null; (Get-Item $missing).LastWriteTime = $now }
+        return $null
+    }
+    try {
+        $out = & $cmd.Source @GeneratorArgs 2>$null
+        if ($LASTEXITCODE -eq 0 -and $out) { $out | Set-Content -Path $file -Encoding utf8; Remove-Item $missing -ErrorAction SilentlyContinue }
+    }
+    catch { }
+    if ([IO.File]::Exists($file)) { $file }
 }
 
 $script:ToolCompletions = [ordered]@{
     gh      = @('completion', '-s', 'powershell')
     glab    = @('completion', '-s', 'powershell')
     chezmoi = @('completion', 'powershell')
-    uv      = @('generate-shell-completion', 'powershell')
     rg      = @('--generate', 'complete-powershell')
     docker  = @('completion', 'powershell')
 }
@@ -34,13 +44,24 @@ foreach ($tool in $script:ToolCompletions.Keys) {
     if ($f) { . $f }
 }
 
+# uv's script is large (~750 KB, ~90 ms to load) but self-contained: load it on the first Tab.
+# The stub replaces itself, then the completion is re-run against the real completer.
+$script:UvLoaded = $false
+Register-ArgumentCompleter -Native -CommandName uv -ScriptBlock {
+    param($wordToComplete, $commandAst, $cursorPosition)
+    if ($script:UvLoaded) { return }
+    $script:UvLoaded = $true
+    $f = Get-ToolCompletionFile 'uv' @('generate-shell-completion', 'powershell')
+    if (-not $f) { return }
+    . $f
+    [System.Management.Automation.CommandCompletion]::CompleteInput($commandAst.ToString(), $cursorPosition, $null).CompletionMatches
+}
+
 # dotnet has no PowerShell script, it completes through "dotnet complete"
-if (Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue) {
-    Register-ArgumentCompleter -Native -CommandName dotnet -ScriptBlock {
-        param($wordToComplete, $commandAst, $cursorPosition)
-        dotnet complete --position $cursorPosition "$commandAst" | ForEach-Object {
-            [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
-        }
+Register-ArgumentCompleter -Native -CommandName dotnet -ScriptBlock {
+    param($wordToComplete, $commandAst, $cursorPosition)
+    dotnet complete --position $cursorPosition "$commandAst" | ForEach-Object {
+        [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
     }
 }
 
