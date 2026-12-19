@@ -11,28 +11,30 @@
 # }
 # Write-Host "$($time.Milliseconds)ms"
 
+$profileStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+$profileTimings = [System.Collections.Generic.List[string]]::new()
 # Collected during startup, printed at the end of the profile
 $profileHints = [System.Collections.Generic.List[string]]::new()
 
 $time = Measure-Command {
     $ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
     if (Test-Path($ChocolateyProfile)) {
-        Write-Host "ChocolateyProfile...".PadLeft(70) -ForegroundColor green -NoNewline
+        $stepName = "ChocolateyProfile"
         Import-Module "$ChocolateyProfile"
     }
     else {
-        Write-Host "choco parts... ".PadLeft(70) -ForegroundColor green -NoNewline
+        $stepName = "choco parts"
         . "$PSScriptRoot\Scripts\Write-FunctionCallLogMessage.ps1"
         . "$PSScriptRoot\Scripts\Get-EnvironmentVariable.ps1"
         . "$PSScriptRoot\Scripts\Get-EnvironmentVariableNames.ps1"
         . "$PSScriptRoot\Scripts\Update-SessionEnvironment.ps1"
     }
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
 
 $time = Measure-Command {
-    Write-Host "functions: define... ".PadLeft(70) -ForegroundColor green -NoNewline
+    $stepName = "functions: define"
     function Test-Administrator {
         $user = [Security.Principal.WindowsIdentity]::GetCurrent();
         (New-Object Security.Principal.WindowsPrincipal $user).IsInRole([Security.Principal.WindowsBuiltinRole]::Administrator)
@@ -131,25 +133,25 @@ $time = Measure-Command {
         code (Get-Item $PSScriptRoot).parent
     }
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
 $time = Measure-Command {
     # needs Set-Service ssh-agent -StartupType Automatic
-    Write-Host "Start-Service ssh-agent...".PadLeft(70) -ForegroundColor green -NoNewline
+    $stepName = "Start-Service ssh-agent"
     $sshAgent = Get-Service ssh-agent -ErrorAction SilentlyContinue
     if ($sshAgent -and $sshAgent.Status -ne 'Running' -and $sshAgent.StartType -ne 'Disabled') {
         Start-Service ssh-agent -ErrorAction SilentlyContinue
     }
-    if ((Get-Service ssh-agent -ErrorAction SilentlyContinue).Status -eq 'Running') { ssh-add -l }
+    if ((Get-Service ssh-agent -ErrorAction SilentlyContinue).Status -eq 'Running') { ssh-add -l *>$null }
     else {
         $profileHints.Add("ssh-agent laeuft nicht. Als Admin starten (UAC-Prompt):`n  Start-Process pwsh -Verb RunAs -ArgumentList '-NoProfile','-Command','Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent'")
     }
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
 
 $time = Measure-Command {
-    Write-Host "Environment: TERM, LESSCHARSET...".PadLeft(70) -ForegroundColor green -NoNewline
+    $stepName = "Environment: TERM, LESSCHARSET"
     [Environment]::SetEnvironmentVariable("TERM", "cygwin")
     [Environment]::SetEnvironmentVariable("LESSCHARSET", "utf-8")
 		
@@ -166,10 +168,10 @@ $time = Measure-Command {
     }
     
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
 $time = Measure-Command {
-    Write-Host "nuke... ".PadLeft(70) -ForegroundColor green -NoNewline
+    $stepName = "nuke"
     Register-ArgumentCompleter -Native -CommandName nuke -ScriptBlock {
         param($commandName, $wordToComplete, $cursorPosition)
         nuke :complete "$wordToComplete" | ForEach-Object {
@@ -177,11 +179,11 @@ $time = Measure-Command {
         }
     }
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
 
 $time = Measure-Command { 
-    Write-Host "Get-ChildItemColor... ".PadLeft(70) -ForegroundColor green -NoNewline
+    $stepName = "Get-ChildItemColor"
     if (Get-Module -ListAvailable Get-ChildItemColor) {
         Import-Module Get-ChildItemColor
         Set-Alias l Get-ChildItemColor -Option AllScope
@@ -193,7 +195,7 @@ $time = Measure-Command {
         $profileHints.Add("Modul Get-ChildItemColor fehlt:`n  Install-Module Get-ChildItemColor -Scope CurrentUser -Force")
     }
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
 # $time = Measure-Command {
 # 
@@ -203,22 +205,25 @@ Write-Host "$($time.Milliseconds)ms"
 # Write-Host "$($time.Milliseconds)ms"
 
 
-Write-Host "completion... ".PadLeft(70) -ForegroundColor green -NoNewline
+$stepName = "completion"
 $time = Measure-Command {
     # Shared with macOS/Linux: PSReadLine options plus gh, glab, chezmoi, uv, rg, docker, dotnet
     . "$HOME\.config\powershell\completion.ps1"
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
-Write-Host "prompt... ".PadLeft(70) -ForegroundColor green -NoNewline
+$stepName = "prompt"
 $time = Measure-Command {
     # Shared with macOS/Linux, built-in PowerShell only: no starship, oh-my-posh or posh-git
     . "$HOME\.config\powershell\prompt.ps1"
 }
-Write-Host "$($time.Milliseconds)ms"
+$profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
+# Compact startup summary. Set $env:PROFILE_VERBOSE=1 to see per-step timings.
+Write-Host "profile loaded in $($profileStopwatch.ElapsedMilliseconds)ms" -ForegroundColor DarkGray
+if ($env:PROFILE_VERBOSE) {
+    Write-Host ("  " + ($profileTimings -join " | ")) -ForegroundColor DarkGray
+}
 if ($profileHints.Count -gt 0) {
-    Write-Host ""
-    Write-Host "Profil-Hinweise:" -ForegroundColor Yellow
-    foreach ($hint in $profileHints) { Write-Host "- $hint" -ForegroundColor Yellow }
+    foreach ($hint in $profileHints) { Write-Host "! $hint" -ForegroundColor Yellow }
 }
