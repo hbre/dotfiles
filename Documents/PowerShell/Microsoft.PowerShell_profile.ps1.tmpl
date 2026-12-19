@@ -50,8 +50,14 @@ $time = Measure-Command {
     if (Test-Path "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe") {
         Set-Alias -Name ngen -Value "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngen.exe"
     }
-    if (Test-Path "C:\Program Files\Beyond Compare 4\BCompare.exe") {
-        Set-Alias -Name bc -Value "C:\Program Files\Beyond Compare 4\BCompare.exe"
+    # Beyond Compare: prefer v5 (user install, then global), fall back to v4
+    $bcPath = @(
+        "$env:LOCALAPPDATA\Programs\Beyond Compare 5\BCompare.exe"
+        "$env:ProgramFiles\Beyond Compare 5\BCompare.exe"
+        "$env:ProgramFiles\Beyond Compare 4\BCompare.exe"
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($bcPath) {
+        Set-Alias -Name bc -Value $bcPath
     }
 
     function hbr-change-njunit-logger {
