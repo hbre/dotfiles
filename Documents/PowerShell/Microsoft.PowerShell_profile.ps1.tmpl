@@ -142,7 +142,10 @@ $time = Measure-Command {
     if ($sshAgent -and $sshAgent.Status -ne 'Running' -and $sshAgent.StartType -ne 'Disabled') {
         Start-Service ssh-agent -ErrorAction SilentlyContinue
     }
-    if ((Get-Service ssh-agent -ErrorAction SilentlyContinue).Status -eq 'Running') { ssh-add -l *>$null }
+    if ((Get-Service ssh-agent -ErrorAction SilentlyContinue).Status -eq 'Running') {
+        $sshKeys = @(ssh-add -l 2>$null)
+        $sshInfo = if ($LASTEXITCODE -eq 0) { "ssh-agent: $($sshKeys.Count) key(s)" } else { "ssh-agent: no keys" }
+    }
     else {
         $profileHints.Add("ssh-agent laeuft nicht. Als Admin starten (UAC-Prompt):`n  Start-Process pwsh -Verb RunAs -ArgumentList '-NoProfile','-Command','Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent'")
     }
@@ -219,11 +222,17 @@ $time = Measure-Command {
 }
 $profileTimings.Add("$stepName $($time.Milliseconds)ms")
 
-# Compact startup summary. Set $env:PROFILE_VERBOSE=1 to see per-step timings.
-Write-Host "profile loaded in $($profileStopwatch.ElapsedMilliseconds)ms" -ForegroundColor DarkGray
-if ($env:PROFILE_VERBOSE) {
-    Write-Host ("  " + ($profileTimings -join " | ")) -ForegroundColor DarkGray
+# Compact startup summary (max. 2 lines + hints). Set $env:PROFILE_VERBOSE=1 for all step timings.
+$gitVersion = (Get-Command git.exe -ErrorAction SilentlyContinue).Version
+$summary = @("profile $($profileStopwatch.ElapsedMilliseconds)ms")
+if ($gitVersion) { $summary += "git $gitVersion" }
+if ($sshInfo) { $summary += $sshInfo }
+if (Get-Alias bc -ErrorAction SilentlyContinue) { $summary += "bc: " + ((Get-Alias bc).Definition -replace '.*\\(Beyond Compare \d+)\\.*', '$1') }
+Write-Host ($summary -join " | ") -ForegroundColor DarkGray
+$steps = if ($env:PROFILE_VERBOSE) { $profileTimings } else {
+    $profileTimings | Sort-Object { [int]($_ -replace '.* (\d+)ms$', '$1') } -Descending | Select-Object -First 2
 }
+Write-Host ("slowest: " + ($steps -join " | ")) -ForegroundColor DarkGray
 if ($profileHints.Count -gt 0) {
     foreach ($hint in $profileHints) { Write-Host "! $hint" -ForegroundColor Yellow }
 }
